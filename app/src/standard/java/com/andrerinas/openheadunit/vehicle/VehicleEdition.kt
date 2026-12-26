@@ -11,6 +11,9 @@ internal object VehicleEdition {
     /** Whether guidance and the dashboard map are on until the driver turns them off. */
     const val DASHBOARD_DEFAULT = false
 
+    /** Whether the car's own bars stay on screen until the driver chooses otherwise. */
+    const val KEEPS_CAR_BARS = false
+
     /** Day or night as the car's system names it, or null to work it out as usual. */
     fun systemNight(context: Context): Boolean? = null
 

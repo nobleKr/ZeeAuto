@@ -350,8 +350,9 @@ class Settings(private val context: Context) {
                 prefs.edit().putInt("fullscreen-mode", migrated.value).apply()
                 return migrated
             }
-            val value = prefs.getInt("fullscreen-mode", FullscreenMode.IMMERSIVE.value)
-            return FullscreenMode.fromInt(value) ?: FullscreenMode.IMMERSIVE
+            val default = if (com.andrerinas.openheadunit.vehicle.VehicleEdition.KEEPS_CAR_BARS) FullscreenMode.NONE else FullscreenMode.IMMERSIVE
+            val value = prefs.getInt("fullscreen-mode", default.value)
+            return FullscreenMode.fromInt(value) ?: default
         }
         set(value) { prefs.edit().putInt("fullscreen-mode", value.value).apply() }
 

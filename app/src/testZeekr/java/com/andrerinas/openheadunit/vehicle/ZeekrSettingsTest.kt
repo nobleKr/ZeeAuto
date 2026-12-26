@@ -32,6 +32,13 @@ class ZeekrSettingsTest {
         assertFalse(ZeekrSettings(context).hudMap)
     }
 
+    @Test fun theCarsBarsStayUntilTheDriverHidesThem() {
+        val settings = com.andrerinas.openheadunit.utils.Settings(context)
+        assertEquals(com.andrerinas.openheadunit.utils.Settings.FullscreenMode.NONE, settings.fullscreenMode)
+        settings.fullscreenMode = com.andrerinas.openheadunit.utils.Settings.FullscreenMode.IMMERSIVE
+        assertEquals(com.andrerinas.openheadunit.utils.Settings.FullscreenMode.IMMERSIVE, settings.fullscreenMode)
+    }
+
     /** Away from the car every request ends quietly. */
     @Test fun withoutTheCarNothingIsReadOrSent() {
         assertFalse(ZeekrCar.present)

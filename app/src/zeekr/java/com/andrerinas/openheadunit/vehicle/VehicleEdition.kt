@@ -9,6 +9,7 @@ import com.andrerinas.openheadunit.hud.BydGuidance
 /** What ZeeAuto adds for the Zeekr 001. The same names exist, empty, in the standard edition. */
 internal object VehicleEdition {
     const val DASHBOARD_DEFAULT = true
+    const val KEEPS_CAR_BARS = true
 
     fun systemNight(context: Context): Boolean? = ZeekrNight.read(context)
 

@@ -59,6 +59,7 @@ has been confirmed in a car yet.
 
 | Feature | How | Setting |
 | --- | --- | --- |
+| The car's bars | stay visible over the projection, as in ZeePlay | Screen mode, *Normal* |
 | Light and dark theme | *Automatic* follows the UI mode service, else sunrise and sunset | Dark mode |
 | Turn, distance, street, time left | ECARX dashboard and HUD messages, once a second | Navigation, on |
 | Dashboard map | car at the stock position; side or centre layout on the 2560x536 cluster of the 001 | Navigation, on; layout in *Zeekr* |
