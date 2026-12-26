@@ -248,8 +248,8 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
                 }
             }
 
-            // Fixed 16dp radius like cards/save button
-            val radius = 16f * itemView.resources.displayMetrics.density
+            // The radius of the edition's buttons
+            val radius = com.andrerinas.openheadunit.vehicle.VehicleEdition.BUTTON_RADIUS_DP * itemView.resources.displayMetrics.density
             
             visibleButtons.forEachIndexed { index, button ->
                 val shapeModel = when (index) {

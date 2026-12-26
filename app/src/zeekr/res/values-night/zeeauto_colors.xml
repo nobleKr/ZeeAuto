@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZeePlay's Zeekr colours (dark), under the names DiAuto's screens use. -->
+<resources>
+    <color name="da_background">#111316</color>
+    <color name="da_surface">#222428</color>
+    <color name="da_border">#3A3D42</color>
+    <color name="da_accent">#E5E6E8</color>
+    <color name="da_text">#F4F4F5</color>
+    <color name="da_muted">#A9ABB2</color>
+    <color name="zeekr_danger">#F37C6D</color>
+    <color name="zeekr_focus">#F08A43</color>
+    <color name="brand_teal">@color/da_accent</color>
+    <color name="setting_background_color">@color/da_surface</color>
+    <color name="adaptive_text_color">@color/da_text</color>
+    <color name="divider_color">@color/da_border</color>
+    <color name="segmented_button_stroke">@color/da_border</color>
+</resources>

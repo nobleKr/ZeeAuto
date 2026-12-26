@@ -10,6 +10,7 @@ import com.andrerinas.openheadunit.hud.BydGuidance
 internal object VehicleEdition {
     const val DASHBOARD_DEFAULT = true
     const val KEEPS_CAR_BARS = true
+    const val BUTTON_RADIUS_DP = 14
 
     fun systemNight(context: Context): Boolean? = ZeekrNight.read(context)
 
@@ -44,4 +45,6 @@ internal object VehicleEdition {
     val settingsTitle: Int? = R.string.zeekr_settings
     fun settingsSummary(context: Context): String = context.getString(R.string.zeekr_settings_summary)
     fun openSettings(activity: Activity) = ZeekrSettingsDialog.show(activity)
+
+    fun styleBars(window: android.view.Window, root: android.view.View) = ZeekrBars.style(window, root)
 }

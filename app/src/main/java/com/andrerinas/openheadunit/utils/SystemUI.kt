@@ -106,6 +106,7 @@ object SystemUI {
             }
             controllerCompat.isAppearanceLightStatusBars = false
             controllerCompat.isAppearanceLightNavigationBars = false
+            com.andrerinas.openheadunit.vehicle.VehicleEdition.styleBars(window, root)
         }
 
         val settings = Settings(root.context)

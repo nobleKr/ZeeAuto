@@ -37,5 +37,6 @@ These icons are not included in the Zeekr edition (ZeeAuto).
   `ZeekrHudMessages`), the projection status (`ZeekrProjection`), the map geometry (`ZeekrMapLayout`), the
   HUD map's colours (`ZeekrHudMapView`), the calibration grid (`ZeekrGridView`), the map card (`ZeekrMapCard`) and its home screen check (`ZeekrHomeScreen`). Section 13 of GPL-3.0 allows combining such
   code with AGPL-3.0 code; the combined work is distributed under AGPL-3.0.
+- The colours and sizes of ZeeAuto's own screens are those of ZeePlay's Zeekr edition (`ZeekrHmiTokens`).
 - The ZeeAuto icon is an original drawing.
 - ZeeAuto is independent and not endorsed by Google, Zeekr or BYD.

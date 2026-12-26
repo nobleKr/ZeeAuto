@@ -236,7 +236,7 @@ class ConnectionSetupFragment : Fragment() {
     }
     private fun button(parent: LinearLayout, title: String, selected: Boolean = false, action: () -> Unit): MaterialButton =
         MaterialButton(requireContext()).apply {
-            text = title; isAllCaps = false; textSize = 18f; minHeight = dp(60); cornerRadius = dp(16)
+            text = title; isAllCaps = false; textSize = 18f; minHeight = dp(60); cornerRadius = dp(com.andrerinas.openheadunit.vehicle.VehicleEdition.BUTTON_RADIUS_DP)
             backgroundTintList = android.content.res.ColorStateList.valueOf(color(if (selected) R.color.da_accent else R.color.da_surface))
             setTextColor(color(if (selected) R.color.da_background else R.color.da_text))
             strokeWidth = dp(1)

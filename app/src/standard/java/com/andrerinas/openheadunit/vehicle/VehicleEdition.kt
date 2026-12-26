@@ -14,6 +14,9 @@ internal object VehicleEdition {
     /** Whether the car's own bars stay on screen until the driver chooses otherwise. */
     const val KEEPS_CAR_BARS = false
 
+    /** Corners of the buttons made in code, in dp. */
+    const val BUTTON_RADIUS_DP = 16
+
     /** Day or night as the car's system names it, or null to work it out as usual. */
     fun systemNight(context: Context): Boolean? = null
 
@@ -45,4 +48,7 @@ internal object VehicleEdition {
     val settingsTitle: Int? = null
     fun settingsSummary(context: Context): String = ""
     fun openSettings(activity: Activity) = Unit
+
+    /** Colours the car's visible bars over one of the app's screens, [root] being its content. */
+    fun styleBars(window: android.view.Window, root: android.view.View) = Unit
 }
