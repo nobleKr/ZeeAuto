@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Zeekr edition's own hotspot texts; the rest is in zeeauto_branding.xml. -->
+<resources>
+    <string name="car_hotspot_ask">Машина не даёт ZeeAuto прочитать точку доступа. Один раз введите имя и пароль из её настроек в машине. ZeeAuto не меняет точку доступа.</string>
+    <string name="setup_hotspot_instructions">ZeeAuto сам включает точку доступа машины и читает её имя и пароль. Если машина этого не разрешает, введите их здесь точно как в настройках машины. По возможности выберите в машине 5 ГГц. Подключать телефон к точке доступа вручную не нужно.</string>
+    <string name="setup_auto_hotspot_hint">ZeeAuto включает точку доступа при запуске. Он никогда не выключает её и не меняет её настройки.</string>
+    <string name="auto_enable_hotspot_description">Включать точку доступа машины при запуске ZeeAuto</string>
+</resources>

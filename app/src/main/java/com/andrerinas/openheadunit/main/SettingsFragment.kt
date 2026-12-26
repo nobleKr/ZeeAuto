@@ -3675,7 +3675,11 @@ class SettingsFragment : Fragment() {
             descriptionResId = R.string.auto_enable_hotspot_description,
             isChecked = pendingAutoEnableHotspot ?: false,
             onCheckedChanged = { isChecked ->
-                if (isChecked) {
+                if (isChecked && com.andrerinas.openheadunit.connection.CarHotspot.MANAGED) {
+                    pendingAutoEnableHotspot = true
+                    checkChanges()
+                    updateSettingsList()
+                } else if (isChecked) {
                     if (!AppPermissions.isWriteSettingsGranted(requireContext())) {
                         showPermissionDialog()
                     } else {

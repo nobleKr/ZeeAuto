@@ -30,7 +30,8 @@ These icons are not included in the Zeekr edition (ZeeAuto).
 
 - DiAuto: https://github.com/shihabal3amri/DiAuto (AGPL-3.0), the project ZeeAuto is a fork of.
 - ZeePlay: https://github.com/nobleKr/ZeePlay (GPL-3.0). The edition build input, the signing variables
-  and the branding and APK check scripts follow its design. Section 13 of GPL-3.0 allows combining such
+  and the branding and APK check scripts follow its design. The car hotspot request and its test
+  (`VehicleHotspotStart`) and the way the hotspot is read (`CarHotspot`) are adapted from it. Section 13 of GPL-3.0 allows combining such
   code with AGPL-3.0 code; the combined work is distributed under AGPL-3.0.
 - The ZeeAuto icon is an original drawing.
 - ZeeAuto is independent and not endorsed by Google, Zeekr or BYD.

@@ -35,7 +35,7 @@ class HomeFragment : Fragment() {
     private val bluetoothPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) selectPhone()
+        if (granted) connectPhone()
         else showBluetoothHelp(R.string.bt_permission_denied)
     }
 
@@ -48,7 +48,7 @@ class HomeFragment : Fragment() {
             else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                 bluetoothPermission.launch(Manifest.permission.BLUETOOTH_CONNECT)
-            } else selectPhone()
+            } else connectPhone()
         }
         view.findViewById<View>(R.id.usb_button).setOnClickListener {
             if (app.commManager.isConnected) openProjection()
@@ -82,6 +82,11 @@ class HomeFragment : Fragment() {
         startActivity(AapProjectionActivity.intent(requireContext()).apply {
             putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
         })
+    }
+
+    /** The Zeekr edition first makes sure that the car hotspot's details are known. */
+    private fun connectPhone() = com.andrerinas.openheadunit.connection.CarHotspot.withDetails(requireActivity()) {
+        if (isAdded) selectPhone()
     }
 
     private fun selectPhone() {

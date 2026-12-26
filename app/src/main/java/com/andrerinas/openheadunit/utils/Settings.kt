@@ -1497,7 +1497,7 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putBoolean("kill-on-disconnect", value).apply() }
 
     var autoEnableHotspot: Boolean
-        get() = prefs.getBoolean("auto-enable-hotspot", false)
+        get() = prefs.getBoolean("auto-enable-hotspot", com.andrerinas.openheadunit.connection.CarHotspot.MANAGED)
         set(value) { prefs.edit().putBoolean("auto-enable-hotspot", value).apply() }
 
     var waitForWifiBeforeWifiDirect: Boolean
@@ -1577,6 +1577,10 @@ class Settings(private val context: Context) {
     var hotspotPassword: String
         get() = prefs.getString("hotspot-password", "")!!
         set(value) = prefs.edit().putString("hotspot-password", value).apply()
+
+    /** Both at once, so that nobody sees a new name with the old password. */
+    fun saveHotspotDetails(ssid: String, password: String) =
+        prefs.edit().putString("hotspot-ssid", ssid).putString("hotspot-password", password).apply()
 
     // Set once this device has failed to bring its own access point back up after the app took it
     // down, which is the only way to find out that it cannot — no API answers the question in

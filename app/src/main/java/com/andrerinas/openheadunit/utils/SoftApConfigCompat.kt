@@ -22,6 +22,8 @@ object SoftApConfigCompat {
      */
     fun enableHotspot(context: Context, enabled: Boolean, band: ApBand = ApBand.BAND_5GHZ): Boolean {
         if (!enabled) return false // disabling handled by legacy path
+        // This call writes the hotspot's configuration, which the Zeekr edition must never do.
+        if (com.andrerinas.openheadunit.connection.CarHotspot.MANAGED) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             return configureLegacyBand(context, band)
         }

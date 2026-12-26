@@ -848,6 +848,7 @@ class MainActivity : BaseActivity() {
         setFullscreen()
 
         checkSetupFlow()
+        com.andrerinas.openheadunit.connection.CarHotspot.onAppResumed(this)
 
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
         ContextCompat.registerReceiver(this, orientationReceiver, android.content.IntentFilter(AapService.ACTION_ORIENTATION_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)

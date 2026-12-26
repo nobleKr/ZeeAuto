@@ -267,7 +267,7 @@ class SoftApCredentialsProvider(
                         // here, so an access point that is up but unreadable never triggers it.
                         val waited = System.currentTimeMillis() - runStartedAt
                         reportBudgetExhaustedOnce(waited)
-                        if (!triedAutoEnable && waited >= AUTO_ENABLE_AFTER_MS && settings.autoEnableHotspot) {
+                        if (!triedAutoEnable && waited >= (if (CarHotspot.MANAGED) 0L else AUTO_ENABLE_AFTER_MS) && settings.autoEnableHotspot) {
                             triedAutoEnable = true
                             AppLog.i("SoftApCredentials: No access point after ${waited / 1000}s — trying to switch this device's hotspot on.")
                             // Best effort; most unrooted units lack the permission. Keep polling
@@ -395,14 +395,17 @@ class SoftApCredentialsProvider(
         // two of them add up to is SoftApCredentialsPolicy's question, not this method's — the
         // device it matters on is not one we can test against, so the rule lives where a test can
         // reach it.
-        val manualSsid = settings.hotspotSsid
-        val systemConfig = if (manualSsid.isEmpty()) {
+        // Zeekr reads the car first: details typed or saved earlier may be out of date.
+        val carConfig = CarHotspot.read(context)
+        val manualSsid = if (carConfig != null) "" else settings.hotspotSsid
+        val manualPassword = if (carConfig != null) "" else settings.hotspotPassword
+        val systemConfig = carConfig ?: if (manualSsid.isEmpty()) {
             HotspotConfigReader.getSystemHotspotConfig(context)?.let { SoftApCredentials(it.first, it.second) }
         } else null
 
-        val attempt = SoftApCredentialsPolicy.decide(manualSsid, settings.hotspotPassword, systemConfig, ip)
+        val attempt = SoftApCredentialsPolicy.decide(manualSsid, manualPassword, systemConfig, ip)
         if (attempt != SoftApCredentialsAttempt.PUBLISHED) return attempt
-        val (ssid, psk) = SoftApCredentialsPolicy.resolve(manualSsid, settings.hotspotPassword, systemConfig)
+        val (ssid, psk) = SoftApCredentialsPolicy.resolve(manualSsid, manualPassword, systemConfig)
 
         if (psk.isEmpty()) {
             // Worded without the network name and without the words the report filter drops a

@@ -29,9 +29,14 @@ def generated():
     files = {}
     for directory in sorted(MAIN.glob('values*')):
         strings = []
+        # Texts the Zeekr edition words itself are not generated over.
+        own = {name for path in (ZEEKR / directory.name).glob('*.xml') if path.name != OUTPUT
+               for name in re.findall(r'<string name="([^"]+)"', path.read_text(encoding='utf-8'))}
         for source in sorted(directory.glob('*.xml')):
             for match in STRING.finditer(source.read_text(encoding='utf-8')):
                 opening, body = match.group(0).split('>', 1)
+                if re.search(r'name="([^"]+)"', opening).group(1) in own:
+                    continue
                 if 'DiAuto' in body or UPSTREAM_PACKAGE in body:
                     strings.append(f'    {opening}>{rebrand(body)}\n')
         if strings:

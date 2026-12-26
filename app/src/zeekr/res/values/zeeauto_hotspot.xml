@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Zeekr edition's own hotspot texts; the rest is in zeeauto_branding.xml. -->
+<resources>
+    <string name="car_hotspot_ask">The car does not let ZeeAuto read its hotspot. Enter the name and password from the car’s hotspot settings once. ZeeAuto does not change the hotspot.</string>
+    <string name="setup_hotspot_instructions">ZeeAuto switches the car’s hotspot on and reads its name and password by itself. If the car does not allow that, enter them here exactly as in the car settings. Select 5 GHz in the car if available. You do not need to join the hotspot on your phone.</string>
+    <string name="setup_auto_hotspot_hint">ZeeAuto switches the hotspot on when it opens. It never switches it off or changes its settings.</string>
+    <string name="auto_enable_hotspot_description">Switch the car’s hotspot on when ZeeAuto opens</string>
+</resources>

@@ -194,6 +194,12 @@ class AapService : Service(), UsbReceiver.Listener {
                 }
             }
 
+            // Zeekr: the driver has just entered the hotspot's details, or the car's have changed.
+            if (com.andrerinas.openheadunit.connection.CarHotspot.MANAGED &&
+                (key == "hotspot-ssid" || key == "hotspot-password") && !commManager.isBusy) {
+                softApCredentialsProvider?.refresh()
+            }
+
             // Covers the settings dialog, onboarding and settings import alike: re-evaluate which
             // wireless transports may run. initWifiMode() is a no-op when nothing effectively
             // changed, and it keeps honouring the boot-loop pause. While the first bring-up still
@@ -1253,7 +1259,7 @@ class AapService : Service(), UsbReceiver.Listener {
                 // already walking away.
                 val action = UserExitHotspotPolicy.onUserExit(
                     mode, strategy, nativeTransport(), settings.autoEnableHotspot,
-                    settings.hotspotTeardownProvenUnsafe
+                    settings.hotspotTeardownProvenUnsafe || com.andrerinas.openheadunit.connection.CarHotspot.MANAGED
                 )
                 if (action != HotspotExitAction.NONE) {
                     commManager.awaitDisconnectComplete()
@@ -1827,7 +1833,7 @@ class AapService : Service(), UsbReceiver.Listener {
 
         localHotspotCredentialsProvider?.stop()
 
-        if (App.provide(this).settings.autoEnableHotspot &&
+        if (App.provide(this).settings.autoEnableHotspot && !com.andrerinas.openheadunit.connection.CarHotspot.MANAGED &&
             UserExitHotspotPolicy.usesHeadUnitHotspot(settings.wifiConnectionMode, settings.helperConnectionStrategy, nativeTransport())) {
             if (settings.hotspotStartLeavesNoAddress) {
                 // This app cannot switch this unit's hotspot back on (#50), so the one that is up

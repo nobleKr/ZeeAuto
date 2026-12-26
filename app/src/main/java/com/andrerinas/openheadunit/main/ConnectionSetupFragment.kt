@@ -96,7 +96,9 @@ class ConnectionSetupFragment : Fragment() {
                 button(box, getString(R.string.setup_open_car_hotspot_settings)) { openSystem(Intent("com.android.settings.WIFI_TETHER_SETTINGS")) }
                 button(box, if (pendingCarHotspotSetup) getString(R.string.setup_save_and_use_hotspot) else getString(R.string.setup_edit_hotspot, settings.hotspotSsid.ifEmpty { getString(R.string.setup_not_set) })) { editHotspot(pendingCarHotspotSetup) }
                 if (pendingCarHotspotSetup) text(box, getString(R.string.setup_hotspot_pending), 16)
-                val granted = AppPermissions.isWriteSettingsGranted(requireContext())
+                // The Zeekr's own service needs no permission.
+                val managed = com.andrerinas.openheadunit.connection.CarHotspot.MANAGED
+                val granted = managed || AppPermissions.isWriteSettingsGranted(requireContext())
                 box.addView(androidx.appcompat.widget.SwitchCompat(requireContext()).apply {
                     text = getString(R.string.setup_turn_hotspot_on_automatically)
                     setTextColor(color(R.color.da_text))
@@ -108,7 +110,7 @@ class ConnectionSetupFragment : Fragment() {
                 if (!granted) button(box, getString(R.string.setup_allow_automatic_hotspot_control)) {
                     openSystem(Intent(SystemSettings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${requireContext().packageName}")))
                 }
-                text(box, if (granted) getString(R.string.setup_system_settings_access_allowed) else getString(R.string.setup_automatic_control_needs_permission), 15)
+                if (!managed) text(box, if (granted) getString(R.string.setup_system_settings_access_allowed) else getString(R.string.setup_automatic_control_needs_permission), 15)
             }
         } else if (settings.wifiConnectionMode != 3) {
             card(root, getString(R.string.setup_select_mode)) { box ->

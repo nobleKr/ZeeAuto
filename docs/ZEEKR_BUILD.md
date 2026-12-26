@@ -39,3 +39,15 @@ The Kotlin namespace stays `com.andrerinas.openheadunit`, so upstream merges sta
 demo and `byd-hud-icons` are not in the Zeekr APK.
 
 After merging upstream run `python3 scripts/sync_zeekr_branding.py`. CI builds and checks both editions.
+
+## Car hotspot
+
+`CarHotspot` in `app/src/zeekr` follows ZeePlay. When the app opens it reads the car's hotspot, asks the
+driver once if the car refuses, and switches the hotspot on through the car's `com.aptiv.wifi` service.
+Without that service it asks Android, which needs *Modify system settings*. Reading needs the car's
+platform signature; no ADB is used.
+
+The app never changes, stops or restarts the hotspot: `HotspotManager` and `SoftApConfigCompat` return
+early in this edition, and `CarHotspotTest` holds them to it. What the car sends always wins over details
+typed by hand. The report shows `Car hotspot: read=…; start=…` and `CarHotspot:` log lines, without the
+name or password.

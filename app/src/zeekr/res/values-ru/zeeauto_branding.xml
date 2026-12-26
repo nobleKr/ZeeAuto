@@ -7,7 +7,6 @@
     <string name="app_name">ZeeAuto</string>
     <string name="title">ZeeAuto</string>
     <string name="github_issues_url">https://github.com/nobleKr/ZeeAuto/issues</string>
-    <string name="setup_hotspot_instructions">Включите точку доступа в настройках автомобиля и по возможности выберите 5 ГГц. Точно скопируйте имя и пароль. Не выключайте точку доступа при подключении. Подключать телефон к ней вручную не нужно: ZeeAuto передаст данные по Bluetooth после нажатия «Подключить телефон».</string>
     <string name="setup_pair_instructions">Оставьте Bluetooth и Wi-Fi телефона включёнными. Выполните сопряжение с автомобилем. Вернитесь в ZeeAuto, нажмите «Подключить телефон» и выберите телефон. Примите запросы Android Auto на телефоне. Интернет-тариф для автомобиля не нужен; мобильные данные зависят от сетевых настроек телефона.</string>
     <string name="setup_done_return_to_diauto">Готово · Вернуться в ZeeAuto</string>
     <string name="setup_usb_instructions">Используйте USB-кабель и USB-порт автомобиля с передачей данных. Разблокируйте телефон и нажмите «Подключить по USB» на главном экране ZeeAuto. Настраивать точку доступа не нужно.</string>

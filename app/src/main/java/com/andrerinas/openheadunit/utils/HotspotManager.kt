@@ -19,6 +19,8 @@ import com.andrerinas.openheadunit.aap.SoftApBandPolicy
 import com.andrerinas.openheadunit.aap.SoftApLegacyStartPolicy
 import com.andrerinas.openheadunit.aap.SoftApNetworkPolicy
 import com.andrerinas.openheadunit.aap.SoftApState
+import com.andrerinas.openheadunit.connection.CarHotspot
+import com.andrerinas.openheadunit.connection.CarHotspotStart
 
 /**
  * Manages WiFi Hotspot (tethering) using reflection + dexmaker.
@@ -29,6 +31,9 @@ object HotspotManager {
 
     /** How long to give the framework to actually bring an access point up. */
     private const val AP_STATE_TIMEOUT_MS = 6_000L
+
+    /** The same for the car's own service, which ZeePlay gives 15 s. */
+    private const val CAR_HOTSPOT_TIMEOUT_MS = 15_000L
 
     /** How long to leave the access point down so a joined client notices it has gone. */
     private const val RESTART_SETTLE_MS = 2_000L
@@ -78,6 +83,10 @@ object HotspotManager {
      * [RESTART_SETTLE_MS] narrows the window; nothing removes it.
      */
     fun restart(context: Context): Boolean {
+        if (CarHotspot.MANAGED) {
+            AppLog.i("HotspotManager: Leaving the car's hotspot on; this edition never stops or restarts it.")
+            return true
+        }
         AppLog.i("HotspotManager: Restarting the hotspot so any joined client is put off it.")
         setHotspotEnabled(context, false)
         try {
@@ -101,6 +110,12 @@ object HotspotManager {
 
     fun setHotspotEnabled(context: Context, enabled: Boolean): Boolean {
         AppLog.i("HotspotManager: Setting hotspot enabled=$enabled (API ${Build.VERSION.SDK_INT}, canWriteSettings=${AppPermissions.isWriteSettingsGranted(context)})")
+
+        if (CarHotspot.MANAGED) {
+            if (enabled) return startCarHotspot(context)
+            AppLog.i("HotspotManager: Leaving the car's hotspot on; this edition never switches it off.")
+            return false
+        }
 
         // Disabling has no band to choose and nothing to confirm afterwards, and never collides
         // with a start: only one caller ever asks for it.
@@ -197,6 +212,45 @@ object HotspotManager {
             // The warning is for a radio nothing here can bring back; one just asked to come back
             // still reads as off for a moment.
             if (!restoreWifiTakenForTheHotspot(context, wifiSwitchedOffHere)) warnIfRadioLeftDown(context)
+            return false
+        } finally {
+            startInFlight = false
+        }
+    }
+
+    /**
+     * Switches the car's hotspot on as it is configured in the car: no name, key or band is written.
+     * The car's service comes first; Android's own request, which uses the same saved configuration,
+     * only follows when that service is missing or says no. Success is the hotspot being up.
+     */
+    private fun startCarHotspot(context: Context): Boolean {
+        if (SoftApStateReader.read(context) == SoftApState.ENABLED) {
+            AppLog.i("CarHotspot: already on.")
+            return true
+        }
+        synchronized(this) {
+            if (startInFlight) return isApUp(context)
+            startInFlight = true
+        }
+        try {
+            val began = System.currentTimeMillis()
+            val answer = CarHotspot.requestStart(context)
+            AppLog.i("CarHotspot: asked the car's Wi-Fi service to switch the hotspot on, answer=$answer.")
+            if ((answer == CarHotspotStart.UNAVAILABLE || answer == CarHotspotStart.REJECTED) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                AppLog.i("CarHotspot: asked Android instead, request sent=${tryTetheringManager(context, true)}.")
+            }
+            while (!isApUp(context)) {
+                if (System.currentTimeMillis() - began >= CAR_HOTSPOT_TIMEOUT_MS) {
+                    AppLog.w("CarHotspot: still off after ${CAR_HOTSPOT_TIMEOUT_MS / 1000}s. Switch it on in the car's settings.")
+                    return false
+                }
+                Thread.sleep(400)
+            }
+            AppLog.i("CarHotspot: on after ${System.currentTimeMillis() - began} ms.")
+            return true
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
             return false
         } finally {
             startInFlight = false
