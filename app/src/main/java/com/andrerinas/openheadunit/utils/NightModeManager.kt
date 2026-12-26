@@ -16,6 +16,7 @@ import android.provider.Settings as SystemSettings
 import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.contract.LocationUpdateIntent
 import com.andrerinas.openheadunit.location.LocationHolder
+import com.andrerinas.openheadunit.vehicle.VehicleEdition
 import java.util.Calendar
 
 class NightModeManager(
@@ -38,6 +39,7 @@ class NightModeManager(
     private var isCarSignalObserverRegistered = false
     
     private val handler = Handler(Looper.getMainLooper())
+    private var stopWatchingVehicle: (() -> Unit)? = null
 
     // Debouncing
     private var pendingValue: Boolean? = null
@@ -88,6 +90,11 @@ class NightModeManager(
         
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         
+        stopWatchingVehicle?.invoke()
+        stopWatchingVehicle = VehicleEdition.watchSystemNight(context) {
+            if (settings.nightMode == Settings.NightMode.AUTO) update(debounce = false)
+        }
+
         // Initial setup of sensors/observers based on current settings
         refreshListeners()
 
@@ -98,6 +105,8 @@ class NightModeManager(
     }
 
     fun stop() {
+        stopWatchingVehicle?.invoke()
+        stopWatchingVehicle = null
         try { context.unregisterReceiver(receiver) } catch (e: Exception) {}
         if (isSensorRegistered) {
             sensorManager.unregisterListener(this)
@@ -241,7 +250,8 @@ class NightModeManager(
             // Delegate to standard calculator for other modes (Auto, Day, Night, Manual)
             else -> {
                 // Ensure calculator has latest settings reference/values
-                isNight = nightModeCalculator.current
+                val vehicle = if (settings.nightMode == Settings.NightMode.AUTO) VehicleEdition.systemNight(context) else null
+                isNight = vehicle ?: nightModeCalculator.current
             }
         }
 

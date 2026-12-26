@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In this edition Automatic is the car's own theme. The order is DiAuto's (Settings.NightMode). -->
+<resources>
+    <string-array name="night_mode">
+        <item>Auto (as in the car)</item>
+        <item>Clear</item>
+        <item>Dark</item>
+        <item>Manual Time</item>
+        <item>Light Sensor</item>
+        <item>Screen Brightness</item>
+        <item>Car Headlight Signal (ILL+)</item>
+        <item>Location (by area)</item>
+    </string-array>
+    <string name="onb_night_no_light_sensor">Automatic follows the car’s light or dark theme.</string>
+</resources>
