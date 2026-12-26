@@ -1735,7 +1735,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         handler.removeCallbacks(discoveryRunnable)
         cancelNativeJoinWatchdog()
         AppLog.w("WifiDirectManager: Another app owns Wi-Fi Direct; leaving its connection untouched. Exit that app before starting DiAuto.")
-        showToast("Wi-Fi Direct is in use by another app. Disconnect it before connecting DiAuto.")
+        showToast("Wi-Fi Direct is in use by another app. Disconnect it before connecting ${com.andrerinas.openheadunit.Edition.PRODUCT_NAME}.")
     }
 
     /** A removeGroup call acts on the whole radio, even when another app now owns it. */

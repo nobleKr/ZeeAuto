@@ -10,3 +10,9 @@ buildscript {
     }
 }
 
+// Explicit build input: -Pdiauto.edition=zeekr builds ZeeAuto. Branch names never change an APK.
+val edition = providers.gradleProperty("diauto.edition").getOrElse("standard")
+require(edition in setOf("standard", "zeekr")) {
+    "Unknown diauto.edition '$edition'; choose standard or zeekr"
+}
+extra["diautoEdition"] = edition

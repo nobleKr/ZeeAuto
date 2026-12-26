@@ -9,6 +9,10 @@ plugins {
     kotlin("kapt")
 }
 
+// standard (DiAuto, unchanged) or zeekr (ZeeAuto); see docs/ZEEKR_BUILD.md.
+val edition = rootProject.extra["diautoEdition"] as String
+val isZeekr = edition == "zeekr"
+
 android {
     compileSdk = 36
     ndkVersion = "29.0.14206865"
@@ -53,6 +57,10 @@ android {
     sourceSets {
         getByName("main") {
             assets.srcDirs("${project.layout.buildDirectory.get().asFile}/generated/assets/root")
+            java.srcDir("src/$edition/java")
+        }
+        getByName("test") {
+            java.srcDir(if (isZeekr) "src/testZeekr/java" else "src/testStandard/java")
         }
     }
 
@@ -81,6 +89,8 @@ android {
         // Store available locales in BuildConfig for runtime access
         // This is scanned at build time from values-XX directories
         buildConfigField("String", "AVAILABLE_LOCALES", "\"${availableLocales.joinToString(",")}\"")
+
+        buildConfigField("boolean", "IS_ZEEKR", isZeekr.toString())
 
         externalNativeBuild {
             cmake {
