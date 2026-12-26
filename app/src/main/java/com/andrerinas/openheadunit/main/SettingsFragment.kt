@@ -730,6 +730,15 @@ class SettingsFragment : Fragment() {
         // --- General Settings ---
         items.add(SettingItem.CategoryHeader("general", R.string.category_general))
 
+        com.andrerinas.openheadunit.vehicle.VehicleEdition.settingsTitle?.let { title ->
+            items.add(SettingItem.SettingEntry(
+                stableId = "vehicleSettings",
+                nameResId = title,
+                value = com.andrerinas.openheadunit.vehicle.VehicleEdition.settingsSummary(requireContext()),
+                onClick = { _ -> com.andrerinas.openheadunit.vehicle.VehicleEdition.openSettings(requireActivity()) }
+            ))
+        }
+
         // Auto-Optimize Wizard
         items.add(SettingItem.SettingEntry(
             stableId = "autoOptimize",

@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.vehicle
 
+import android.app.Activity
 import android.content.Context
+import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.protocol.proto.MediaPlayback
 import com.andrerinas.openheadunit.hud.BydGuidance
 
@@ -34,4 +36,8 @@ internal object VehicleEdition {
     fun onTrack(meta: MediaPlayback.MediaMetaData) = ZeekrMedia.onTrack(meta)
 
     fun onPlayback(playing: Boolean, positionMillis: Long?, app: String?) = ZeekrMedia.onPlayback(playing, positionMillis, app)
+
+    val settingsTitle: Int? = R.string.zeekr_settings
+    fun settingsSummary(context: Context): String = context.getString(R.string.zeekr_settings_summary)
+    fun openSettings(activity: Activity) = ZeekrSettingsDialog.show(activity)
 }

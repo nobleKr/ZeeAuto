@@ -51,3 +51,31 @@ The app never changes, stops or restarts the hotspot: `HotspotManager` and `Soft
 early in this edition, and `CarHotspotTest` holds them to it. What the car sends always wins over details
 typed by hand. The report shows `Car hotspot: read=…; start=…` and `CarHotspot:` log lines, without the
 name or password.
+
+## Car features
+
+`VehicleEdition` is the only thing the shared code calls. In the standard edition it is empty. None of this
+has been confirmed in a car yet.
+
+| Feature | How | Setting |
+| --- | --- | --- |
+| Light and dark theme | *Automatic* follows the UI mode service, else sunrise and sunset | Dark mode |
+| Turn, distance, street, time left | ECARX dashboard and HUD messages, once a second | Navigation, on |
+| Dashboard map | 2560x536 cluster, car at the stock position, side or centre layout | Navigation, on; layout in *Zeekr* |
+| HUD map | copy of the dashboard map around the car, while guidance runs | *Zeekr*, on |
+| Media center | the car shows the track and controls it | *Zeekr*, on |
+| Car's Bluetooth music link | dropped for the session, given back 20 s after it | *Zeekr*, off |
+| Speed, gear, charge, range | only shown by the *Car data* check and logged; not sent to the phone | - |
+
+Limits:
+
+- The car's speed and gear are not sent because the phone limits its functions by them, and DiAuto's own
+  protocol file leaves the units open. The check in the car comes first.
+- The phone chooses where the marker goes inside the safe area. The marker sliders move the picture at once,
+  by 40 and 20 panel pixels a step; label size applies on the next connection.
+- ZeePlay and ZeeAuto use the same displays and the same media center source. Do not run them together: the
+  app cannot see that the other one is showing something.
+- The car's settings are only read. Guidance and projection status are messages, not settings.
+
+Log lines start with `ZeekrNight`, `ZeekrNavigation`, `ZeekrProjection`, `ZeekrClusterMap`, `ZeekrMedia`,
+`ZeekrMusicLink`, `ZeekrCarData` and `ZeekrCar`. They hold no street, track, phone address or password.

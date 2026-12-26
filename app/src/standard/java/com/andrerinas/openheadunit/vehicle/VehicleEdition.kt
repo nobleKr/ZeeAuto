@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.vehicle
 
+import android.app.Activity
 import android.content.Context
 import com.andrerinas.openheadunit.aap.protocol.proto.MediaPlayback
 import com.andrerinas.openheadunit.hud.BydGuidance
@@ -33,4 +34,9 @@ internal object VehicleEdition {
     fun onSessionEnded(context: Context) = Unit
     fun onTrack(meta: MediaPlayback.MediaMetaData) = Unit
     fun onPlayback(playing: Boolean, positionMillis: Long?, app: String?) = Unit
+
+    /** The name of the edition's own settings, or null when it has none. */
+    val settingsTitle: Int? = null
+    fun settingsSummary(context: Context): String = ""
+    fun openSettings(activity: Activity) = Unit
 }

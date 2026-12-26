@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Binder
 import android.os.Handler
@@ -393,7 +396,15 @@ class ZeekrMediaSourceTest {
             val base = RuntimeEnvironment.getApplication() as Context
             val packages = shadowOf(base.packageManager)
             for ((service, there) in listOf(ZeekrMediaSource.COMPONENT to present, ZeekrMediaSource.DIRECT_COMPONENT to directPresent)) {
-                if (there) packages.addServiceIfNotExists(service) else packages.removeService(service)
+                if (there) packages.installPackage(PackageInfo().apply {
+                    packageName = service.packageName
+                    applicationInfo = ApplicationInfo().apply { packageName = service.packageName }
+                    services = arrayOf(ServiceInfo().apply {
+                        packageName = service.packageName
+                        name = service.className
+                        applicationInfo = ApplicationInfo().apply { packageName = service.packageName }
+                    })
+                })
             }
             context = object : ContextWrapper(base) {
                 override fun bindService(intent: Intent, connection: ServiceConnection, flags: Int): Boolean {

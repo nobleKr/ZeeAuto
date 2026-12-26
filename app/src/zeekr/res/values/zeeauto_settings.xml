@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zeekr_settings">Zeekr</string>
+    <string name="zeekr_settings_summary">Dashboard, HUD, media center</string>
+    <string name="zeekr_on">on</string>
+    <string name="zeekr_off">off</string>
+    <string name="zeekr_check">check</string>
+    <string name="zeekr_layout">Dashboard map</string>
+    <string name="zeekr_layout_description">Where the instrument cluster shows the map. Applies at once.</string>
+    <string name="zeekr_layout_auto">as chosen in the car</string>
+    <string name="zeekr_layout_side">on the side</string>
+    <string name="zeekr_layout_centre">in the middle</string>
+    <string name="zeekr_hud_map">Map on the HUD</string>
+    <string name="zeekr_hud_map_description">A small map around the car on the windshield while guidance runs. Needs the dashboard map and directions to be on.</string>
+    <string name="zeekr_media">Car’s media center</string>
+    <string name="zeekr_media_description">Show the Android Auto track in the car and control it from there. Applies on the next connection.</string>
+    <string name="zeekr_media_select">Select Android Auto by itself</string>
+    <string name="zeekr_media_select_description">Make Android Auto the car’s music source when the phone connects or starts playing. When off, you choose the source.</string>
+    <string name="zeekr_bluetooth_music">Disconnect Bluetooth music</string>
+    <string name="zeekr_bluetooth_music_description">End the car’s Bluetooth music link to the phone during a session and restore it afterwards. Turn on only if music keeps pausing. Calls stay in the car.</string>
+    <string name="zeekr_car_data">Car data</string>
+    <string name="zeekr_car_data_description">Show the speed, gear, charge and range the car answers. For testing: nothing is sent to the phone.</string>
+</resources>

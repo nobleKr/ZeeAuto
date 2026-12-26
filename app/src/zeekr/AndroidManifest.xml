@@ -19,7 +19,13 @@
     <!-- Only for the optional drop of the car's Bluetooth music link; also needs the platform key. -->
     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" tools:ignore="ProtectedPermissions" />
 
+    <!-- Only for the check of what the car tells about itself; see ZeekrCarData. -->
+    <uses-permission android:name="android.car.permission.CAR_SPEED" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_ENERGY" />
+
     <application>
+        <uses-library android:name="android.car" android:required="false" />
         <!-- How the car's media center finds its sources. The action's spelling is the car's. -->
         <meta-data android:name="ZeekrMediaClientSupport" android:resource="@xml/zeekr_media_config" />
         <service android:name="com.andrerinas.openheadunit.vehicle.ZeekrMediaIntentService" android:exported="true">
