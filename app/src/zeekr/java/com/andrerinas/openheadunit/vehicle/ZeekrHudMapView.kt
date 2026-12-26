@@ -18,8 +18,8 @@ import android.view.View
  * navigation uses. Black is not lit on the glass, so the land is made black and the edges fade; a light
  * map is inverted first. The colour handling is ZeePlay's.
  */
-internal class ZeekrHudMapView(context: Context) : View(context) {
-    private var window = ZeekrMapLayout.hudWindow(false)
+internal class ZeekrHudMapView(context: Context, private val hud: ZeekrMapLayout.Hud) : View(context) {
+    private var window = hud.window(false)
     private var picture: Bitmap? = null
     private var light = false
     private val picturePaint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -29,14 +29,17 @@ internal class ZeekrHudMapView(context: Context) : View(context) {
 
     init { setBackgroundColor(Color.BLACK) }
 
-    /** Takes the map from [frame], a copy of the whole video frame reduced [reduction] times. */
-    fun update(frame: Bitmap, reduction: Int, ar: Boolean) {
-        window = ZeekrMapLayout.hudWindow(ar)
-        val crop = ZeekrMapLayout.hudCrop(window, reduction)
+    /**
+     * Takes the map from [frame], a copy of the whole video frame of [dashboard] reduced [reduction] times.
+     * Without [darken] it is shown as the phone draws it, land included.
+     */
+    fun update(frame: Bitmap, dashboard: ZeekrMapLayout.Dashboard, reduction: Int, ar: Boolean, darken: Boolean) {
+        window = hud.window(ar)
+        val crop = ZeekrMapLayout.hudCrop(dashboard, window, reduction)
         val target = picture?.takeIf { it.width == window.map.width && it.height == window.map.height }
             ?: Bitmap.createBitmap(window.map.width, window.map.height, Bitmap.Config.ARGB_8888).also { picture = it }
-        light = isLight(frame, crop, light)
-        picturePaint.colorFilter = if (light) lightFilter else darkFilter
+        if (darken) light = isLight(frame, crop, light)
+        picturePaint.colorFilter = if (!darken) null else if (light) lightFilter else darkFilter
         Canvas(target).drawBitmap(frame, Rect(crop.left, crop.top, crop.right, crop.bottom),
             Rect(0, 0, target.width, target.height), picturePaint)
         invalidate()
@@ -50,11 +53,11 @@ internal class ZeekrHudMapView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val map = picture ?: return
-        val sx = width.toFloat() / ZeekrMapLayout.HUD_WIDTH
-        val sy = height.toFloat() / ZeekrMapLayout.HUD_HEIGHT
+        val sx = width.toFloat() / hud.width
+        val sy = height.toFloat() / hud.height
         val box = RectF(window.map.left * sx, window.map.top * sy, window.map.right * sx, window.map.bottom * sy)
         canvas.drawBitmap(map, null, box, null)
-        val fade = FADE * sx
+        val fade = FADE * width
         edge(canvas, box.left, box.top, box.left + fade, box.bottom, box.left, 0f, box.left + fade, 0f)
         edge(canvas, box.right - fade, box.top, box.right, box.bottom, box.right, 0f, box.right - fade, 0f)
         edge(canvas, box.left, box.top, box.right, box.top + fade, 0f, box.top, 0f, box.top + fade)
@@ -67,7 +70,8 @@ internal class ZeekrHudMapView(context: Context) : View(context) {
     }
 
     companion object {
-        private const val FADE = 16f
+        /** Of the display's width. */
+        private const val FADE = 16f / 1024
         private const val SAMPLES = 8
         private const val LIGHT_ABOVE = 150
         private const val DARK_BELOW = 105

@@ -33,7 +33,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
 /**
- * Android Auto's dashboard map on the Zeekr 001: on the instrument cluster in the layout the driver chose
+ * Android Auto's dashboard map on a Zeekr: on the instrument cluster in the layout the driver chose
  * in the car, and, while guidance runs, a small cut-out of it on the windshield HUD.
  *
  * The phone sends one dashboard picture, so the HUD map is a copy of its part around the car.
@@ -44,10 +44,11 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private const val HUD_REDUCTION = 2
 
     /** What the background tick read from the car. */
-    private data class CarState(val centre: Boolean, val dark: Boolean, val hud: Boolean, val hudAr: Boolean)
+    private data class CarState(val centre: Boolean, val dark: Boolean, val hud: Boolean, val hudAr: Boolean, val hudDark: Boolean)
 
     private val main = Handler(Looper.getMainLooper())
     private var app: Context? = null
+    private var shape = ZeekrMapLayout.WIDE
     private var dashboard: Panel? = null
     private var hud: Panel? = null
     private var map: TextureView? = null
@@ -59,21 +60,25 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private var frame: Bitmap? = null
     private var hudRefused = false
 
-    override fun display(context: Context): Display? = find(context, ZeekrMapLayout::isDashboard)
+    override fun display(context: Context): Display? = findDashboard(context)?.first
 
-    override fun profile(settings: Settings): ClusterMapConfig.Profile =
-        ZeekrMapLayout.profile(ClusterMapConfig.Detail.of(settings.clusterMapDetail).dpi)
+    private fun findDashboard(context: Context) = find(context, ZeekrMapLayout::dashboard)
+
+    override fun profile(context: Context, settings: Settings): ClusterMapConfig.Profile =
+        ZeekrMapLayout.profile(findDashboard(context)?.second ?: ZeekrMapLayout.WIDE, ClusterMapConfig.Detail.of(settings.clusterMapDetail).dpi)
 
     override fun show(context: Context) {
         val application = context.applicationContext
         app = application
         if (!App.provide(application).settings.clusterMapEnabled || dashboard?.isShowing == true) return
-        val display = display(application)
-        if (display == null) {
+        val found = findDashboard(application)
+        if (found == null) {
             AppLog.w("ZeekrClusterMap: no dashboard display among ${ClusterMapScreen.describeDisplays(application)}")
             return
         }
-        dashboard = open(context, display, "dashboard", ::dashboardContent) ?: return
+        shape = found.second
+        AppLog.i("ZeekrClusterMap: dashboard ${shape.name} ${shape.width}x${shape.height}")
+        dashboard = open(context, found.first, "dashboard", ::dashboardContent) ?: return
         startTicker(application)
     }
 
@@ -101,6 +106,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private fun startTicker(context: Context) {
         ticker?.shutdownNow()
         val settings = ZeekrSettings(context)
+        val hasCentre = shape.centre != null
         var told = false
         ticker = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "zeekr-map").apply { isDaemon = true } }.also {
             it.scheduleWithFixedDelay({
@@ -108,7 +114,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                     if (!told) told = ZeekrProjection.notify(context, ZeekrProjection.DASHBOARD)
                     val wantsHud = settings.hudMap && ZeekrNavigationOutput.current != null && ZeekrProjection.hudAllowed(context)
                     val next = CarState(
-                        centre = when (settings.layout) {
+                        centre = hasCentre && when (settings.layout) {
                             ZeekrSettings.Layout.AUTO -> ZeekrProjection.centreLayout(context)
                             ZeekrSettings.Layout.SIDE -> false
                             ZeekrSettings.Layout.CENTRE -> true
@@ -116,6 +122,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                         dark = ZeekrNight.read(context) == true,
                         hud = wantsHud,
                         hudAr = wantsHud && ZeekrProjection.hudAr(context),
+                        hudDark = settings.hudDark,
                     )
                     main.post { if (ticker === it) apply(next) }
                 } catch (error: Exception) {
@@ -132,7 +139,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         if (next != before) AppLog.i("ZeekrClusterMap: layout=${if (next.centre) "centre" else "side"} " +
             "dark=${next.dark} HUD map=${next.hud} AR=${next.hudAr}")
         val settings = App.provide(context).settings
-        val (x, y) = ZeekrMapLayout.shift(next.centre, settings.clusterMarkerX, settings.clusterMarkerY)
+        val (x, y) = ZeekrMapLayout.shift(shape, next.centre, settings.clusterMarkerX, settings.clusterMarkerY)
         map?.apply {
             if (translationX != x.toFloat()) translationX = x.toFloat()
             if (translationY != y.toFloat()) translationY = y.toFloat()
@@ -149,11 +156,15 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private fun showHud(context: Context): Boolean {
         if (hud?.isShowing != true) {
             if (hudRefused) return false
-            val display = find(context, ZeekrMapLayout::isHud)
-            hud = display?.let { open(context, it, "HUD") { c -> ZeekrHudMapView(c).also { view -> hudMap = view } } }
+            val type = vehicleType()
+            val found = find(context) { width, height -> ZeekrMapLayout.hud(type, width, height) }
+            hud = found?.let { (display, preset) ->
+                AppLog.i("ZeekrClusterMap: HUD ${preset.name} ${preset.width}x${preset.height}, vehicle type=$type")
+                open(context, display, "HUD") { c -> ZeekrHudMapView(c, preset).also { view -> hudMap = view } }
+            }
             if (hud == null) {
                 hudRefused = true
-                AppLog.w("ZeekrClusterMap: no HUD map this session, display found=${display != null}")
+                AppLog.w("ZeekrClusterMap: no HUD map this session, display found=${found != null}")
                 return false
             }
         }
@@ -173,7 +184,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                     ZeekrMapLayout.FRAME_H / HUD_REDUCTION, Bitmap.Config.ARGB_8888).also { frame = it }
                 if (source.isAvailable) {
                     source.getBitmap(copy)
-                    target.update(copy, HUD_REDUCTION, now.hudAr)
+                    target.update(copy, shape, HUD_REDUCTION, now.hudAr, now.hudDark)
                 }
             } catch (error: RuntimeException) {
                 AppLog.w("ZeekrClusterMap: copying the map to the HUD failed (${error.javaClass.simpleName}); stopped")
@@ -205,11 +216,11 @@ internal object ZeekrClusterMap : VehicleClusterMap {
             }
         }
         // The view holds the whole frame, blank margins included, so a copy of it needs no transform.
-        val frame = ZeekrMapLayout.frame(ZeekrMapLayout.PANEL_WIDTH, ZeekrMapLayout.PANEL_HEIGHT)
+        val frame = ZeekrMapLayout.frame(shape)
         root.addView(picture, FrameLayout.LayoutParams(frame.width, frame.height, Gravity.TOP or Gravity.START).apply {
             topMargin = frame.top
         })
-        val edges = CentreFade(context).apply { visibility = View.GONE }
+        val edges = CentreFade(context, shape.centre).apply { visibility = View.GONE }
         root.addView(edges, FrameLayout.LayoutParams(-1, -1))
         map = picture
         fade = edges
@@ -223,10 +234,10 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         gone.release()
     }
 
-    private class CentreFade(context: Context) : View(context) {
+    private class CentreFade(context: Context, private val window: ZeekrMapLayout.Box?) : View(context) {
         private val paint = Paint()
         override fun onDraw(canvas: Canvas) {
-            val window = ZeekrMapLayout.CENTRE
+            if (window == null) return
             val left = window.left.toFloat()
             val right = window.right.toFloat()
             paint.shader = LinearGradient(left, 0f, left + WIDTH, 0f, Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP)
@@ -268,13 +279,22 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         return null
     }
 
-    private fun find(context: Context, matches: (Int, Int) -> Boolean): Display? {
+    /** The car's model, as the car's own software reads it, or null. */
+    private fun vehicleType(): String? = listOf("persist.sys.vehicle", "persist.sys.vehiclecode").firstNotNullOfOrNull { key ->
+        runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, key) as? String
+        }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** The first presentation display that [match] knows by its size, with what it knows. */
+    private fun <T : Any> find(context: Context, match: (Int, Int) -> T?): Pair<Display, T>? {
         val displays = (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.displays ?: return null
-        return displays.firstOrNull { display ->
+        for (display in displays) {
+            if (display.displayId == Display.DEFAULT_DISPLAY || (display.flags and Display.FLAG_PRESENTATION) == 0) continue
             val size = Point()
             @Suppress("DEPRECATION") display.getRealSize(size)
-            display.displayId != Display.DEFAULT_DISPLAY && (display.flags and Display.FLAG_PRESENTATION) != 0 &&
-                matches(size.x, size.y)
+            match(size.x, size.y)?.let { return display to it }
         }
+        return null
     }
 }

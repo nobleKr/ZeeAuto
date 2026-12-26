@@ -17,7 +17,7 @@ import com.andrerinas.openheadunit.vehicle.VehicleEdition
 internal object ClusterDisplayServices {
 
 
-    fun profile(context: android.content.Context, settings: Settings): ClusterMapConfig.Profile = VehicleEdition.clusterMap?.profile(settings) ?: ClusterMapConfig.profile(
+    fun profile(context: android.content.Context, settings: Settings): ClusterMapConfig.Profile = VehicleEdition.clusterMap?.profile(context, settings) ?: ClusterMapConfig.profile(
         ClusterMapConfig.Size.of(settings.clusterMapSize),
         ClusterMapConfig.Detail.of(settings.clusterMapDetail),
         settings.clusterMarkerX,

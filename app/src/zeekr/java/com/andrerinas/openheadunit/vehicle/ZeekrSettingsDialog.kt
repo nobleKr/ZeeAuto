@@ -27,6 +27,7 @@ internal object ZeekrSettingsDialog {
                 }
             }) { settings.layout = ZeekrSettings.Layout.values().let { all -> all[(settings.layout.ordinal + 1) % all.size] } },
             Row(R.string.zeekr_hud_map, R.string.zeekr_hud_map_description, { onOff(settings.hudMap) }) { settings.hudMap = !settings.hudMap },
+            Row(R.string.zeekr_hud_dark, R.string.zeekr_hud_dark_description, { onOff(settings.hudDark) }) { settings.hudDark = !settings.hudDark },
             Row(R.string.zeekr_media, R.string.zeekr_media_description, { onOff(settings.mediaCenter) }) { settings.mediaCenter = !settings.mediaCenter },
             Row(R.string.zeekr_media_select, R.string.zeekr_media_select_description, { onOff(settings.mediaSelect) }) { settings.mediaSelect = !settings.mediaSelect },
             Row(R.string.zeekr_bluetooth_music, R.string.zeekr_bluetooth_music_description, { onOff(settings.dropBluetoothMusic) }) {

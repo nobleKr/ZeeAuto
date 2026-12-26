@@ -14,6 +14,9 @@ internal class ZeekrSettings(context: Context) {
         set(value) = prefs.edit().putInt("cluster-layout", value.ordinal).apply()
 
     var hudMap: Boolean by flag("hud-map", true)
+
+    /** Land black and roads lit, as the stock HUD map; otherwise the map as the phone draws it. */
+    var hudDark: Boolean by flag("hud-dark", true)
     var mediaCenter: Boolean by flag("media-center", true)
 
     /** Select the phone as the car's music source by itself, as opposed to when the driver picks it. */

@@ -6,48 +6,66 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ZeekrMapLayoutTest {
+    private val wide = ZeekrMapLayout.WIDE
+
     @Test fun recognisesOnlyItsOwnDisplays() {
-        assertTrue(ZeekrMapLayout.isDashboard(2560, 536))
-        assertTrue(ZeekrMapLayout.isHud(1024, 576))
-        for ((w, h) in listOf(2560 to 1600, 2560 to 1336, 1280 to 360, 1920 to 720)) {
-            assertFalse(ZeekrMapLayout.isDashboard(w, h))
-            assertFalse(ZeekrMapLayout.isHud(w, h))
+        assertEquals("wide", ZeekrMapLayout.dashboard(2560, 536)?.name)
+        assertEquals("EF", ZeekrMapLayout.dashboard(1920, 720)?.name)
+        assertEquals("BX1E", ZeekrMapLayout.dashboard(1920, 480)?.name)
+        assertEquals("default", ZeekrMapLayout.hud("DC1E-A2-BASE", 1024, 576)?.name)
+        for ((w, h) in listOf(2560 to 1600, 2560 to 1336, 1280 to 360)) {
+            assertEquals(null, ZeekrMapLayout.dashboard(w, h))
+            assertEquals(null, ZeekrMapLayout.hud(null, w, h))
         }
     }
 
-    @Test fun thePhoneDrawsThePanelWithoutDistortion() {
-        val p = ZeekrMapLayout.profile(160)
-        assertEquals(402, p.contentHeight)
-        assertEquals(p.codecHeight, p.contentHeight + p.margins.top + p.margins.bottom)
-        assertEquals(2560.0 / 536, p.contentWidth.toDouble() / p.contentHeight, 0.001)
-        val i = p.contentInsets
-        // The middle of the safe area is the stock car position, 2000,358 on the panel.
-        assertEquals(1500, (i.left + p.contentWidth - i.right) / 2)
-        assertEquals(268, (i.top + p.contentHeight - i.bottom) / 2)
+    @Test fun theCarTypeDecidesBetweenHudsOfOneSize() {
+        assertEquals("CC1E", ZeekrMapLayout.hud("CC1E-A1", 1280, 640)?.name)
+        assertEquals("EF4S", ZeekrMapLayout.hud("ef4s", 1280, 640)?.name)
+        assertEquals("EX", ZeekrMapLayout.hud("EX1H", 1280, 640)?.name)
+        assertEquals("BX1E", ZeekrMapLayout.hud("BX1E_CN", 800, 480)?.name)
+        assertEquals("CM2E", ZeekrMapLayout.hud(null, 800, 478)?.name)
+        // A type whose HUD has another size does not get it.
+        assertEquals("CC1E", ZeekrMapLayout.hud("BX1E_CN", 1280, 640)?.name)
     }
 
-    @Test fun theFrameKeepsItsShapeAndIsCentred() {
-        val f = ZeekrMapLayout.frame(2560, 536)
+    @Test fun thePhoneDrawsEveryPanelWithoutDistortionAroundTheCar() {
+        for (d in ZeekrMapLayout.DASHBOARDS) {
+            val p = ZeekrMapLayout.profile(d, 160)
+            assertEquals(p.codecHeight, p.contentHeight + p.margins.top + p.margins.bottom)
+            assertEquals(d.width.toDouble() / d.height, p.contentWidth.toDouble() / p.contentHeight, 0.001)
+            val i = p.contentInsets
+            assertTrue(i.top >= 0 && i.bottom >= 0 && i.left >= 0 && i.right >= 0)
+            assertEquals(d.car.x * 1920.0 / d.width, (i.left + p.contentWidth - i.right) / 2.0, 1.0)
+            assertEquals(d.car.y * 1920.0 / d.width, (i.top + p.contentHeight - i.bottom) / 2.0, 1.0)
+        }
+    }
+
+    @Test fun the001KeepsItsMeasures() {
+        assertEquals(402, wide.contentHeight)
+        assertEquals(ZeekrMapLayout.Box(1700, 180, 2300, 536), wide.safe)
+        val f = ZeekrMapLayout.frame(wide)
         assertEquals(1440, f.height)
         assertEquals(-452, f.top)
     }
 
     @Test fun theCentreLayoutPutsTheCarInItsWindow() {
-        assertEquals(0 to 0, ZeekrMapLayout.shift(false, 0, 0))
-        val (x, y) = ZeekrMapLayout.shift(true, 0, 0)
-        assertEquals(1280, 2000 + x)
-        assertEquals(348, 358 + y)
-        assertEquals(-680 to -30, ZeekrMapLayout.shift(true, 1, -1))
+        assertEquals(0 to 0, ZeekrMapLayout.shift(wide, false, 0, 0))
+        assertEquals(-720 to -10, ZeekrMapLayout.shift(wide, true, 0, 0))
+        assertEquals(-680 to -30, ZeekrMapLayout.shift(wide, true, 1, -1))
     }
 
-    @Test fun theHudCutStaysInsideThePicture() {
-        for (ar in listOf(false, true)) {
-            val window = ZeekrMapLayout.hudWindow(ar)
-            val crop = ZeekrMapLayout.hudCrop(window, 2)
-            assertEquals(window.map.width.toDouble() / window.map.height, crop.width.toDouble() / crop.height, 0.03)
-            assertTrue(crop.left >= 0 && crop.right <= 960)
-            assertTrue(crop.top >= 170 && crop.bottom <= 370) // inside the drawn part of the frame
+    @Test fun everyHudCutStaysInsideEveryPicture() {
+        for (d in ZeekrMapLayout.DASHBOARDS) for (hud in ZeekrMapLayout.HUDS) for (ar in listOf(false, true)) {
+            val window = hud.window(ar)
+            val crop = ZeekrMapLayout.hudCrop(d, window, 2)
+            val name = "${d.name} ${hud.name} $ar $crop"
+            assertEquals(window.map.width.toDouble() / window.map.height, crop.width.toDouble() / crop.height, 0.06)
+            val top = (1080 - d.contentHeight) / 4
+            check(crop.left >= 0 && crop.right <= 960 && crop.top >= top && crop.bottom <= 540 - top) { name }
         }
+        val crop = ZeekrMapLayout.hudCrop(wide, ZeekrMapLayout.HUD_001.window(false), 2)
+        assertEquals(171, crop.width)
     }
 
     @Test fun brightnessDecidesWithoutFlicker() {

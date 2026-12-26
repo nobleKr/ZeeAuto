@@ -12,6 +12,8 @@
     <string name="zeekr_layout_centre">in the middle</string>
     <string name="zeekr_hud_map">Map on the HUD</string>
     <string name="zeekr_hud_map_description">A small map around the car on the windshield while guidance runs. Needs the dashboard map and directions to be on.</string>
+    <string name="zeekr_hud_dark">Darken the HUD map</string>
+    <string name="zeekr_hud_dark_description">Only roads and the route are lit, as on the stock HUD map; a light map is inverted. When off, the map is shown as the phone draws it. Applies at once.</string>
     <string name="zeekr_media">Car’s media center</string>
     <string name="zeekr_media_description">Show the Android Auto track in the car and control it from there. Applies on the next connection.</string>
     <string name="zeekr_media_select">Select Android Auto by itself</string>
