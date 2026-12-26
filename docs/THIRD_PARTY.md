@@ -23,3 +23,14 @@ AGPL-3.0. See the root LICENSE and COPYRIGHT_MICHAEL_REID_GPLv3AFFERO.txt.
 Required Notice: Copyright AndyShaman (https://github.com/AndyShaman/BYDMate)
 
 The maneuver PNGs under `app/src/main/assets/byd-hud-icons` were imported from BYDMate. Its PolyForm Noncommercial 1.0.0 terms and required notice are included alongside the assets. These files are separate from the project code license; upstream describes them as donor assets and their original provenance is not independently established. The validated DiLink5.1 windshield path uses factory turn codes rather than these images.
+
+These icons are not included in the Zeekr edition (ZeeAuto).
+
+## Zeekr edition (ZeeAuto)
+
+- DiAuto: https://github.com/shihabal3amri/DiAuto (AGPL-3.0), the project ZeeAuto is a fork of.
+- ZeePlay: https://github.com/nobleKr/ZeePlay (GPL-3.0). The edition build input, the signing variables
+  and the branding and APK check scripts follow its design. Section 13 of GPL-3.0 allows combining such
+  code with AGPL-3.0 code; the combined work is distributed under AGPL-3.0.
+- The ZeeAuto icon is an original drawing.
+- ZeeAuto is independent and not endorsed by Google, Zeekr or BYD.

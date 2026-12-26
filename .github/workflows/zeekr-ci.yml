@@ -1,0 +1,67 @@
+name: Zeekr CI
+
+# Upstream's android-ci.yml covers main and stays as it is. This one builds both editions of the
+# zeekr branch and checks that neither leaks into the other.
+on:
+  pull_request:
+  push:
+    branches: [ zeekr ]
+
+concurrency:
+  group: zeekr-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.edition }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [ standard, zeekr ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install pinned NDK and CMake
+        run: |
+          for attempt in 1 2 3; do
+            sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1" && exit 0
+            sleep 15
+          done
+          exit 1
+
+      - name: Check translations and Zeekr branding
+        run: |
+          python3 scripts/check_localization.py
+          python3 scripts/sync_zeekr_branding.py --check
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and assemble
+        run: >
+          ./gradlew -Pdiauto.edition=${{ matrix.edition }}
+          :app:testGithubDebugUnitTest :app:assembleGithubDebug :app:assembleGithubRelease --stacktrace
+
+      - name: Verify the APKs
+        run: python3 scripts/verify_edition_apk.py app/build/outputs/apk/github/*/*.apk --edition ${{ matrix.edition }}
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report-${{ matrix.edition }}
+          path: app/build/reports/tests/testGithubDebugUnitTest
+          if-no-files-found: ignore
