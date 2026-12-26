@@ -1,13 +1,23 @@
 package com.andrerinas.openheadunit.vehicle
 
 import android.content.Context
+import com.andrerinas.openheadunit.hud.BydGuidance
 
 /** What an edition adds for its car. The standard edition adds nothing; its behavior stays DiAuto's. */
 @Suppress("UNUSED_PARAMETER")
 internal object VehicleEdition {
+    /** Whether guidance and the dashboard map are on until the driver turns them off. */
+    const val DASHBOARD_DEFAULT = false
+
     /** Day or night as the car's system names it, or null to work it out as usual. */
     fun systemNight(context: Context): Boolean? = null
 
     /** Calls [changed] on the main thread when [systemNight] may have changed. Returns how to stop, or null. */
     fun watchSystemNight(context: Context, changed: () -> Unit): (() -> Unit)? = null
+
+    /** What this car's own guidance output is called in reports, or null when it has none. */
+    fun navigationOutputName(): String? = null
+
+    /** Takes each complete guidance, repeated every second, and null when there is none. */
+    fun navigationOutput(context: Context): ((BydGuidance?) -> Unit)? = null
 }

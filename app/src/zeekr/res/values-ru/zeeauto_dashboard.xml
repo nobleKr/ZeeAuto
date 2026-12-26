@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Zeekr edition's dashboard and HUD texts; those of DiAuto name BYD. -->
+<resources>
+    <string name="byd_navigation_title">Указания на приборной панели и HUD</string>
+    <string name="byd_navigation_description">Передавать следующий манёвр, расстояние, улицу и время прибытия на штатную приборную панель и проекцию Zeekr.</string>
+    <string name="byd_left_hand_traffic_description">Круговое движение по часовой стрелке, как в Великобритании, Японии или Австралии. Оставьте выключенным при правостороннем движении. Используется для показа номера съезда с кольца на приборной панели.</string>
+</resources>

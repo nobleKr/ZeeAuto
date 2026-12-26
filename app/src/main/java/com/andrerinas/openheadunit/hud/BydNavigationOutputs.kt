@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Log
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.vehicle.VehicleEdition
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -19,7 +20,7 @@ object BydNavigationOutputs {
     private var initialized = false
 
     fun available(context: Context): Boolean = Build.VERSION.SDK_INT >= 28 &&
-        (BydStandaloneHudOutput.available(context) || clusterPackage(context) != null || installed(context, "com.ts.car.someip.service"))
+        (VehicleEdition.navigationOutputName() != null || BydStandaloneHudOutput.available(context) || clusterPackage(context) != null || installed(context, "com.ts.car.someip.service"))
 
     private fun clusterPackage(context: Context): String? = BydClusterOutput.PACKAGES.firstOrNull { installed(context, it) }
 
@@ -33,6 +34,7 @@ object BydNavigationOutputs {
      */
     internal fun describe(context: Context): String = when {
         Build.VERSION.SDK_INT < 28 -> "none (needs Android 9 or newer)"
+        VehicleEdition.navigationOutputName() != null -> VehicleEdition.navigationOutputName().orEmpty()
         BydStandaloneHudOutput.available(context) -> "the standalone windshield HUD only"
         else -> listOfNotNull(
             clusterPackage(context)?.let { "the cluster broadcast to $it" },
@@ -46,6 +48,10 @@ object BydNavigationOutputs {
         if (initialized || !available(context)) return
         initialized = true
         val app = context.applicationContext
+        VehicleEdition.navigationOutput(app)?.let { output ->
+            schedule("vehicle-navigation", app, repeatNs = 1_000_000_000L, send = output)
+            return
+        }
         if (BydStandaloneHudOutput.available(app)) {
             var standalone: BydStandaloneHudOutput? = null
             schedule("diauto-standalone-navi", app, repeatNs = 1_000_000_000L) { value ->

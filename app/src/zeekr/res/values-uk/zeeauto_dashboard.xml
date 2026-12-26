@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Zeekr edition's dashboard and HUD texts; those of DiAuto name BYD. -->
+<resources>
+    <string name="byd_navigation_title">Вказівки на панелі приладів і HUD</string>
+    <string name="byd_navigation_description">Передавати наступний маневр, відстань, вулицю та час прибуття на штатну панель приладів і проєкцію Zeekr.</string>
+    <string name="byd_left_hand_traffic_description">Кругові перехрестя за годинниковою стрілкою, як у Великій Британії, Японії чи Австралії. Залиште вимкненим при правосторонньому русі. Використовується для показу номера з’їзду з кільця на панелі приладів.</string>
+</resources>
