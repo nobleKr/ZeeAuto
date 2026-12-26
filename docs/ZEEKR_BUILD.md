@@ -64,6 +64,7 @@ has been confirmed in a car yet.
 | Turn, distance, street, time left | ECARX dashboard and HUD messages, once a second | Navigation, on |
 | Dashboard map | car at the stock position; side or centre layout on the 2560x536 cluster of the 001 | Navigation, on; layout in *Zeekr* |
 | HUD map | copy of the dashboard map around the car, while guidance runs; darkened or as it is | *Zeekr*, on |
+| Calibration grid | numbered panel pixels over the dashboard map, also without a phone; green side window, blue middle window, pink the phone's area | *Zeekr*, off, not kept |
 | Map card | dashboard map over the centre screen while the app is in the background, with a decoder of its own | *Zeekr*, off |
 | Media center | the car shows the track and controls it | *Zeekr*, on |
 | Car's Bluetooth music link | dropped for the session, given back 20 s after it | *Zeekr*, off |

@@ -24,6 +24,9 @@
     <string name="zeekr_media_select_description">Make Android Auto the car’s music source when the phone connects or starts playing. When off, you choose the source.</string>
     <string name="zeekr_bluetooth_music">Disconnect Bluetooth music</string>
     <string name="zeekr_bluetooth_music_description">End the car’s Bluetooth music link to the phone during a session and restore it afterwards. Turn on only if music keeps pausing. Calls stay in the car.</string>
+    <string name="zeekr_grid">Calibration grid</string>
+    <string name="zeekr_grid_description">For testing: draw a numbered grid over the dashboard map, also without a phone. Take a photo of the dashboard in each layout, then switch it off.</string>
+    <string name="zeekr_grid_unavailable">The dashboard map is off, or this car has no such display.</string>
     <string name="zeekr_car_data">Car data</string>
     <string name="zeekr_car_data_description">Show the speed, gear, charge and range the car answers. For testing: nothing is sent to the phone.</string>
 </resources>

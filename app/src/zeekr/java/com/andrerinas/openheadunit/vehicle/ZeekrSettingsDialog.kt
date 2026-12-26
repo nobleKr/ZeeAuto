@@ -44,6 +44,11 @@ internal object ZeekrSettingsDialog {
             Row(R.string.zeekr_bluetooth_music, R.string.zeekr_bluetooth_music_description, { onOff(settings.dropBluetoothMusic) }) {
                 settings.dropBluetoothMusic = !settings.dropBluetoothMusic
             },
+            Row(R.string.zeekr_grid, R.string.zeekr_grid_description, { onOff(ZeekrClusterMap.grid) }) {
+                if (!ZeekrClusterMap.setGrid(activity, !ZeekrClusterMap.grid)) {
+                    android.widget.Toast.makeText(activity, R.string.zeekr_grid_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                }
+            },
             Row(R.string.zeekr_car_data, R.string.zeekr_car_data_description, { R.string.zeekr_check }) { checkCarData(activity) },
         )
         val dialog = MaterialAlertDialogBuilder(activity, R.style.DarkAlertDialog)

@@ -57,6 +57,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private var hud: Panel? = null
     private var map: TextureView? = null
     private var fade: CentreFade? = null
+    private var gridView: ZeekrGridView? = null
     private var hudMap: ZeekrHudMapView? = null
     private var surface: Surface? = null
     private var ticker: ScheduledExecutorService? = null
@@ -69,6 +70,20 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     /** The app's screens that can be seen. */
     private val screens = HashSet<Activity>()
     private var watchingScreens = false
+
+    /** The calibration grid. Not kept, so that it cannot stay on by accident. */
+    var grid = false
+        private set
+
+    /** Shows or hides the grid, also without a phone. False when there is no dashboard map to show it on. */
+    fun setGrid(context: Context, on: Boolean): Boolean {
+        grid = on
+        if (on) show(context) else if (!App.provide(context).commManager.isConnected) dismiss()
+        gridView?.visibility = if (on) View.VISIBLE else View.GONE
+        if (on && dashboard == null) grid = false
+        AppLog.i("ZeekrClusterMap: calibration grid=$grid")
+        return grid == on
+    }
 
     override fun display(context: Context): Display? = findDashboard(context)?.first
 
@@ -111,6 +126,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         hudMap = null
         map = null
         fade = null
+        gridView = null
         state = null
         frame = null
         hudRefused = false
@@ -142,7 +158,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                             // Without the permission nobody can tell, and a map over an app beats no map.
                             ZeekrSettings.Card.HOME -> !ZeekrHomeScreen.permitted(context) || runCatching { home.inFront() }.getOrDefault(false)
                             ZeekrSettings.Card.EVERYWHERE -> true
-                        } && AppPermissions.isOverlayGranted(context),
+                        } && AppPermissions.isOverlayGranted(context) && App.provide(context).commManager.isConnected,
                     )
                     main.post { if (ticker === it) apply(next) }
                 } catch (error: Exception) {
@@ -273,8 +289,11 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         })
         val edges = CentreFade(context, shape.centre).apply { visibility = View.GONE }
         root.addView(edges, FrameLayout.LayoutParams(-1, -1))
+        val lines = ZeekrGridView(context, shape).apply { visibility = if (grid) View.VISIBLE else View.GONE }
+        root.addView(lines, FrameLayout.LayoutParams(-1, -1))
         map = picture
         fade = edges
+        gridView = lines
         return root
     }
 

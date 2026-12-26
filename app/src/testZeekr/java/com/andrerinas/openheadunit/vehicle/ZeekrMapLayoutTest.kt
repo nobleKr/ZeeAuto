@@ -35,6 +35,7 @@ class ZeekrMapLayoutTest {
             assertEquals(p.codecHeight, p.contentHeight + p.margins.top + p.margins.bottom)
             assertEquals(d.width.toDouble() / d.height, p.contentWidth.toDouble() / p.contentHeight, 0.001)
             val i = p.contentInsets
+            assertTrue(d.car.x in d.window.left..d.window.right && d.car.y in d.window.top..d.window.bottom)
             assertTrue(i.top >= 0 && i.bottom >= 0 && i.left >= 0 && i.right >= 0)
             assertEquals(d.car.x * 1920.0 / d.width, (i.left + p.contentWidth - i.right) / 2.0, 1.0)
             assertEquals(d.car.y * 1920.0 / d.width, (i.top + p.contentHeight - i.bottom) / 2.0, 1.0)

@@ -19,8 +19,8 @@ internal object ZeekrMapLayout {
 
     data class Spot(val x: Int, val y: Int)
 
-    /** A dashboard panel with the stock car position on it, and the middle layout where the car has one. */
-    data class Dashboard(val name: String, val width: Int, val height: Int, val car: Spot,
+    /** A dashboard panel with the window its side layout shows, the stock car position in it, and the middle layout where the car has one. */
+    data class Dashboard(val name: String, val width: Int, val height: Int, val window: Box, val car: Spot,
                          val centre: Box? = null, val centreCar: Spot = car) {
         /** The height of the panel in the video frame, which is as wide as the panel. */
         val contentHeight get() = FRAME_W * height / width
@@ -53,9 +53,9 @@ internal object ZeekrMapLayout {
     private const val SAFE_HALF_HEIGHT = 150
 
     /** The 001 and every model without a dashboard of its own. */
-    val WIDE = Dashboard("wide", 2560, 536, Spot(2000, 358), Box(845, 0, 1715, 536), Spot(1280, 348))
-    private val EF = Dashboard("EF", 1920, 720, Spot(1606, 433))
-    private val BX1E = Dashboard("BX1E", 1920, 480, Spot(1766, 317))
+    val WIDE = Dashboard("wide", 2560, 536, Box(1794, 161, 2206, 414), Spot(2000, 358), Box(845, 0, 1715, 536), Spot(1280, 348))
+    private val EF = Dashboard("EF", 1920, 720, Box(1408, 233, 1803, 467), Spot(1606, 433))
+    private val BX1E = Dashboard("BX1E", 1920, 480, Box(1410, 130, 1866, 410), Spot(1766, 317))
     val DASHBOARDS = listOf(WIDE, EF, BX1E)
 
     private fun hud(name: String, width: Int, height: Int, map: Box, car: Spot, arMap: Box? = null, arCar: Spot = car) =

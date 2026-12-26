@@ -24,6 +24,9 @@
     <string name="zeekr_media_select_description">Делать Android Auto источником музыки, когда телефон подключается или начинает играть. Если выключено, источник выбираете вы.</string>
     <string name="zeekr_bluetooth_music">Отключать музыку по Bluetooth</string>
     <string name="zeekr_bluetooth_music_description">Разрывать музыкальное соединение Bluetooth машины с телефоном на время сеанса и восстанавливать после. Включайте, только если музыка сама встаёт на паузу. Звонки остаются в машине.</string>
+    <string name="zeekr_grid">Калибровочная сетка</string>
+    <string name="zeekr_grid_description">Для проверки: рисует сетку с цифрами поверх карты на приборной панели, можно и без телефона. Сфотографируйте панель в каждой раскладке и выключите сетку.</string>
+    <string name="zeekr_grid_unavailable">Карта на приборной панели выключена, или в этой машине нет такого экрана.</string>
     <string name="zeekr_car_data">Данные машины</string>
     <string name="zeekr_car_data_description">Показать скорость, передачу, заряд и запас хода, которые отдаёт машина. Для проверки: в телефон ничего не передаётся.</string>
 </resources>
