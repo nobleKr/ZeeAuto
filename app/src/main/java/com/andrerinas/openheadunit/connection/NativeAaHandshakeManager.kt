@@ -1338,6 +1338,7 @@ class NativeAaHandshakeManager(
         // The phone reached us. Recorded here rather than at either accept site so both the
         // primary and the secondary-radio loops are covered by one statement.
         everAcceptedAaConnection = true
+        com.andrerinas.openheadunit.vehicle.VehicleEdition.onPhone(socket.remoteDevice.address)
         pokesSinceLastAccept = 0
         // The phone opened the Android Auto channel: no stand-down is waiting on it any more.
         aaAcceptCount++

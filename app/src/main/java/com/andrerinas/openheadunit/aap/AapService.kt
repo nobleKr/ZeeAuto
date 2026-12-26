@@ -54,6 +54,7 @@ import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.LocaleHelper
 import com.andrerinas.openheadunit.utils.LogExporter
 import com.andrerinas.openheadunit.utils.NightModeManager
+import com.andrerinas.openheadunit.vehicle.VehicleEdition
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.graphics.Bitmap
@@ -375,6 +376,7 @@ class AapService : Service(), UsbReceiver.Listener {
     private fun onAaMediaMetadataFromPhone(meta: MediaPlayback.MediaMetaData) {
         if (isDestroying) return
         lastAaMediaMetadata = meta
+        VehicleEdition.onTrack(meta)
         if (!App.provide(this).settings.syncMediaSessionWithAaMetadata) return
         // Avoid showing a previous track's art with new title/artist until decode finishes.
         cachedAaAlbumArtBitmap = null
@@ -389,6 +391,7 @@ class AapService : Service(), UsbReceiver.Listener {
         val isPlayingFromStatus = resolveIsPlayingFromStatus(status)
         lastAaPlaybackIsPlaying = isPlayingFromStatus
         mediaSessionIsPlaying = isPlayingFromStatus
+        VehicleEdition.onPlayback(isPlayingFromStatus, lastAaPlaybackPositionMs.takeIf { status.hasPlaybackSeconds() }, status.mediaSource)
 
         if (!App.provide(this).settings.syncMediaSessionWithAaMetadata) return
         updateMediaSessionState(isPlayingFromStatus)
@@ -867,6 +870,11 @@ class AapService : Service(), UsbReceiver.Listener {
                     is CommManager.ConnectionState.TransportStarted -> {
                         hasEverConnected = true
                         accessoryHandshakeFailures = 0
+                        VehicleEdition.onSessionStarted(this@AapService) { key ->
+                            // The car's media center asked this app by name, so nothing decides whether to send it.
+                            commManager.send(key, true)
+                            commManager.send(key, false)
+                        }
                         sendBroadcast(Intent(ACTION_REQUEST_NIGHT_MODE_UPDATE).apply {
                             setPackage(packageName)
                         })
@@ -1177,6 +1185,7 @@ class AapService : Service(), UsbReceiver.Listener {
      */
     private fun onDisconnected(state: CommManager.ConnectionState.Disconnected) {
         com.andrerinas.openheadunit.hud.BydNavigationOutputs.stop()
+        VehicleEdition.onSessionEnded(this)
         isSwitchingToAccessory.set(false)
         releaseWifiLock()
 
@@ -1812,6 +1821,7 @@ class AapService : Service(), UsbReceiver.Listener {
 
     override fun onDestroy() {
         com.andrerinas.openheadunit.hud.BydNavigationOutputs.stop()
+        VehicleEdition.onSessionEnded(this)
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         isDestroying = true
         mediaMetadataDecodeJob?.cancel()

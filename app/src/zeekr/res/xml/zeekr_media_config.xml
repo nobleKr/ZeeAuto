@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Read by the car's media center. -->
+<media-config>
+    <service>com.andrerinas.openheadunit.vehicle.ZeekrMediaIntentService</service>
+    <InFloatingSource>true</InFloatingSource>
+</media-config>

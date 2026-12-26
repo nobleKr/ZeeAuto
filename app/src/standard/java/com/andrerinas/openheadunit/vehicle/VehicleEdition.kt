@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.vehicle
 
 import android.content.Context
+import com.andrerinas.openheadunit.aap.protocol.proto.MediaPlayback
 import com.andrerinas.openheadunit.hud.BydGuidance
 
 /** What an edition adds for its car. The standard edition adds nothing; its behavior stays DiAuto's. */
@@ -23,4 +24,13 @@ internal object VehicleEdition {
 
     /** This car's own dashboard map, or null for the BYD one. */
     val clusterMap: VehicleClusterMap? = null
+
+    /** A phone opened the wireless Android Auto channel. Any thread. */
+    fun onPhone(address: String) = Unit
+
+    /** A session is up; [press] sends one press of an Android key to the phone. May be called again. Main thread. */
+    fun onSessionStarted(context: Context, press: (Int) -> Unit) = Unit
+    fun onSessionEnded(context: Context) = Unit
+    fun onTrack(meta: MediaPlayback.MediaMetaData) = Unit
+    fun onPlayback(playing: Boolean, positionMillis: Long?, app: String?) = Unit
 }

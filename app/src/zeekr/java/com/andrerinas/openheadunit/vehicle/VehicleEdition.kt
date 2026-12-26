@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.vehicle
 
 import android.content.Context
+import com.andrerinas.openheadunit.aap.protocol.proto.MediaPlayback
 import com.andrerinas.openheadunit.hud.BydGuidance
 
 /** What ZeeAuto adds for the Zeekr 001. The same names exist, empty, in the standard edition. */
@@ -17,4 +18,20 @@ internal object VehicleEdition {
         if (ZeekrCar.present) ZeekrNavigationOutput(context)::update else null
 
     val clusterMap: VehicleClusterMap? = ZeekrClusterMap
+
+    fun onPhone(address: String) = ZeekrMusicLink.onPhone(address)
+
+    fun onSessionStarted(context: Context, press: (Int) -> Unit) {
+        ZeekrMedia.start(context, press)
+        ZeekrMusicLink.start(context)
+    }
+
+    fun onSessionEnded(context: Context) {
+        ZeekrMedia.stop()
+        ZeekrMusicLink.stop(context)
+    }
+
+    fun onTrack(meta: MediaPlayback.MediaMetaData) = ZeekrMedia.onTrack(meta)
+
+    fun onPlayback(playing: Boolean, positionMillis: Long?, app: String?) = ZeekrMedia.onPlayback(playing, positionMillis, app)
 }

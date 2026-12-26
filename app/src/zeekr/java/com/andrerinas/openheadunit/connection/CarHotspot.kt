@@ -93,6 +93,7 @@ internal object CarHotspot {
 
     /** Called whenever the home screen comes to the front. */
     fun onAppResumed(activity: Activity) {
+        com.andrerinas.openheadunit.vehicle.ZeekrMusicLink.restoreIfIdle(activity)
         val settings = Settings(activity)
         if (!used(settings)) return
         val app = activity.applicationContext

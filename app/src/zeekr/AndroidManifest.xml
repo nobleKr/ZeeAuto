@@ -12,5 +12,25 @@
 
     <queries>
         <package android:name="com.aptiv.wifi" />
+        <package android:name="com.zeekr.coreservice" />
+        <package android:name="com.zeekr.mediacenter" />
     </queries>
+
+    <!-- Only for the optional drop of the car's Bluetooth music link; also needs the platform key. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" tools:ignore="ProtectedPermissions" />
+
+    <application>
+        <!-- How the car's media center finds its sources. The action's spelling is the car's. -->
+        <meta-data android:name="ZeekrMediaClientSupport" android:resource="@xml/zeekr_media_config" />
+        <service android:name="com.andrerinas.openheadunit.vehicle.ZeekrMediaIntentService" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.acton.send.mediacenter" />
+            </intent-filter>
+        </service>
+        <provider android:name="com.andrerinas.openheadunit.vehicle.ZeekrArtworkProvider"
+            android:authorities="${applicationId}.zeekr-artwork"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/zeekr_artwork_paths" />
+        </provider>
+    </application>
 </manifest>
