@@ -13,6 +13,14 @@ android {
     defaultConfig {
         minSdk = 16
         targetSdk = 34
+        // The intents name the app that sends them, so the Zeekr edition has its own.
+        val isZeekr = rootProject.extra["diautoEdition"] == "zeekr"
+        buildConfigField("String", "HEAD_UNIT_PACKAGE",
+            if (isZeekr) "\"io.github.noblekr.zeeauto\"" else "\"com.andrerinas.headunitrevived\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
 //    buildTypes {

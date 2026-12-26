@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmOptions
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -35,6 +36,13 @@ android {
         into("${project.layout.buildDirectory.get().asFile}/generated/assets/root")
     }
 
+    // Zeekr: the shared assets without the BYD HUD icons, which are under a noncommercial license.
+    val copyZeekrAssets = tasks.register<Copy>("copyZeekrAssets") {
+        from("src/main/assets") { exclude("byd-hud-icons/**") }
+        into("${project.layout.buildDirectory.get().asFile}/generated/assets/zeekr")
+        includeEmptyDirs = false
+    }
+
     // Scan available locales at configuration time and store as BuildConfig field
     val resDir = file("src/main/res")
     val availableLocales = resDir.listFiles { file ->
@@ -56,6 +64,7 @@ android {
 
     sourceSets {
         getByName("main") {
+            if (isZeekr) assets.setSrcDirs(listOf("${project.layout.buildDirectory.get().asFile}/generated/assets/zeekr"))
             assets.srcDirs("${project.layout.buildDirectory.get().asFile}/generated/assets/root")
             java.srcDir("src/$edition/java")
         }
@@ -66,21 +75,23 @@ android {
 
     tasks.withType<com.android.build.gradle.tasks.MergeSourceSetFolders>().configureEach {
         dependsOn(copyRootAssets)
+        if (isZeekr) dependsOn(copyZeekrAssets)
     }
 
     tasks.configureEach {
         if (name.contains("lint", ignoreCase = true)) {
             dependsOn(copyRootAssets)
+            if (isZeekr) dependsOn(copyZeekrAssets)
         }
     }
 
     defaultConfig {
         // Preserve upgrade compatibility and existing DiLink pairing/calibration.
-        applicationId = "com.andrerinas.headunitrevived"
+        applicationId = if (isZeekr) "io.github.noblekr.zeeauto" else "com.andrerinas.headunitrevived"
         minSdk = 16
         targetSdk = 36
         versionCode = 113
-        versionName = "0.3.13"
+        versionName = if (isZeekr) "0.3.13-zeekr" else "0.3.13"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -153,6 +164,18 @@ android {
                 if (envKeyPass != null) keyPassword = envKeyPass
             }
         }
+        // Zeekr: the same variables as ZeePlay. Debug and release share the key, so either one
+        // updates the other. Without them debug uses the ordinary debug key.
+        val zeekrKeystore = System.getenv("ANDROID_KEYSTORE_PATH")
+        if (isZeekr && !zeekrKeystore.isNullOrEmpty()) {
+            create("zeekr") {
+                storeFile = file(zeekrKeystore)
+                require(storeFile!!.isFile) { "ANDROID_KEYSTORE_PATH does not point to a file" }
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -171,8 +194,30 @@ android {
         }
 
         getByName("debug") {
-            applicationIdSuffix = ".bydhudtest"
-            versionNameSuffix = "-hud-test"
+            if (!isZeekr) {
+                applicationIdSuffix = ".bydhudtest"
+                versionNameSuffix = "-hud-test"
+            }
+        }
+
+        if (isZeekr) {
+            signingConfigs.findByName("zeekr")?.let { key ->
+                getByName("debug") { signingConfig = key }
+                getByName("release") { signingConfig = key }
+            }
+        }
+    }
+
+    if (isZeekr) {
+        for (buildType in listOf("debug", "release")) {
+            sourceSets.getByName(buildType) {
+                manifest.srcFile("src/zeekr/AndroidManifest.xml")
+                res.srcDir("src/zeekr/res")
+            }
+        }
+        // The BYD HUD demo in src/debug is an upstream test tool; its manifest is not used here.
+        tasks.withType<KotlinCompile>().configureEach {
+            exclude("**/hud/HudStatusReceiver.kt", "**/hud/StandaloneHud*.kt")
         }
     }
 

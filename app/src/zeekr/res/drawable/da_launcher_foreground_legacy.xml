@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same mark as da_launcher_foreground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#35D6B5"
+        android:pathData="M34,34H74V43L48.5,65H74V74H34V65L59.5,43H34Z" />
+    <path
+        android:pathData="M62.5,46.5L45.5,61.5"
+        android:strokeWidth="2"
+        android:strokeColor="#0C111B" />
+</vector>
