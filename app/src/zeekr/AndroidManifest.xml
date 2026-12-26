@@ -14,6 +14,11 @@
         <package android:name="com.aptiv.wifi" />
         <package android:name="com.zeekr.coreservice" />
         <package android:name="com.zeekr.mediacenter" />
+        <!-- Which apps are home screens, for the map card. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
 
     <!-- Only for the optional drop of the car's Bluetooth music link; also needs the platform key. -->

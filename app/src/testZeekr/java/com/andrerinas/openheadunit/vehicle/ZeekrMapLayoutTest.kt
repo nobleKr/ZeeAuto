@@ -68,6 +68,17 @@ class ZeekrMapLayoutTest {
         assertEquals(171, crop.width)
     }
 
+    @Test fun theCardShowsThePictureAroundTheCar() {
+        for (d in ZeekrMapLayout.DASHBOARDS) {
+            val crop = ZeekrMapLayout.cardCrop(d)
+            val top = (1080 - d.contentHeight) / 2
+            assertEquals(d.frameCarX.toDouble(), (crop.left + crop.right) / 2.0, 1.0)
+            assertTrue(crop.left >= 0 && crop.right <= 1920 && crop.top >= top && crop.bottom <= 1080 - top)
+            assertTrue(crop.top < d.frameCarY && d.frameCarY < crop.bottom)
+        }
+        assertEquals(ZeekrMapLayout.Box(1080, 339, 1920, 741), ZeekrMapLayout.cardCrop(wide))
+    }
+
     @Test fun brightnessDecidesWithoutFlicker() {
         assertTrue(ZeekrHudMapView.decide(200, false))
         assertFalse(ZeekrHudMapView.decide(120, false))

@@ -18,11 +18,12 @@ import org.robolectric.annotation.ConscryptMode
 class ZeekrSettingsTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
-    @Test fun onlyTheBluetoothChangeIsOffAtFirst() {
+    @Test fun theCardAndTheBluetoothChangeAreOffAtFirst() {
         val settings = ZeekrSettings(context)
         assertEquals(ZeekrSettings.Layout.AUTO, settings.layout)
         assertTrue(settings.hudMap && settings.mediaCenter && settings.mediaSelect)
         assertFalse(settings.dropBluetoothMusic)
+        assertEquals(ZeekrSettings.Card.OFF, settings.card)
     }
 
     @Test fun choicesAreKept() {

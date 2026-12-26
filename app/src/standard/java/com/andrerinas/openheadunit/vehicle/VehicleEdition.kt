@@ -26,6 +26,9 @@ internal object VehicleEdition {
     /** This car's own dashboard map, or null for the BYD one. */
     val clusterMap: VehicleClusterMap? = null
 
+    /** Also gets every frame of the dashboard stream (buffer, offset, size), valid only during the call. */
+    val dashboardMirror: ((ByteArray, Int, Int) -> Unit)? = null
+
     /** A phone opened the wireless Android Auto channel. Any thread. */
     fun onPhone(address: String) = Unit
 

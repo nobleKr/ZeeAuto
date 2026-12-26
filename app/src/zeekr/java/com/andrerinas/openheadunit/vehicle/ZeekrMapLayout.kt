@@ -134,6 +134,19 @@ internal object ZeekrMapLayout {
             to.y - dashboard.car.y + markerY.coerceIn(ClusterMapConfig.VERTICAL_STEPS) * STEP_Y
     }
 
+    private const val CARD_HALF_WIDTH = 420
+    private const val CARD_MIN_ASPECT = 1.6
+
+    /** The part of the video frame the centre screen's card shows: as much as there is around the car. */
+    fun cardCrop(dashboard: Dashboard): Box {
+        val top = (FRAME_H - dashboard.contentHeight) / 2
+        val x = dashboard.frameCarX.roundToInt()
+        val halfWidth = minOf(CARD_HALF_WIDTH, x, FRAME_W - x)
+        val height = minOf(dashboard.contentHeight, (2 * halfWidth / CARD_MIN_ASPECT).roundToInt())
+        val cropTop = (dashboard.frameCarY.roundToInt() - height / 2).coerceIn(top, top + dashboard.contentHeight - height)
+        return Box(x - halfWidth, cropTop, x + halfWidth, cropTop + height)
+    }
+
     /** Frame pixels per HUD pixel, unless the picture has fewer on one side of the car. */
     private const val HUD_ZOOM = 1.8f
 

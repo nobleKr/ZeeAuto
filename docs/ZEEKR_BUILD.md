@@ -63,6 +63,7 @@ has been confirmed in a car yet.
 | Turn, distance, street, time left | ECARX dashboard and HUD messages, once a second | Navigation, on |
 | Dashboard map | car at the stock position; side or centre layout on the 2560x536 cluster of the 001 | Navigation, on; layout in *Zeekr* |
 | HUD map | copy of the dashboard map around the car, while guidance runs; darkened or as it is | *Zeekr*, on |
+| Map card | dashboard map over the centre screen while the app is in the background, with a decoder of its own | *Zeekr*, off |
 | Media center | the car shows the track and controls it | *Zeekr*, on |
 | Car's Bluetooth music link | dropped for the session, given back 20 s after it | *Zeekr*, off |
 | Speed, gear, charge, range | only shown by the *Car data* check and logged; not sent to the phone | - |
@@ -78,7 +79,9 @@ Limits:
   by 40 and 20 panel pixels a step; label size applies on the next connection.
 - ZeePlay and ZeeAuto use the same displays and the same media center source. Do not run them together: the
   app cannot see that the other one is showing something.
+- The map card starts with copies of the dashboard's picture, six a second, until the phone sends a key picture
+  its own decoder can begin at. Without usage access *over the home screen* means over every app.
 - The car's settings are only read. Guidance and projection status are messages, not settings.
 
-Log lines start with `ZeekrNight`, `ZeekrNavigation`, `ZeekrProjection`, `ZeekrClusterMap`, `ZeekrMedia`,
+Log lines start with `ZeekrNight`, `ZeekrNavigation`, `ZeekrProjection`, `ZeekrClusterMap`, `ZeekrMapCard`, `ZeekrCardVideo`, `ZeekrMedia`,
 `ZeekrMusicLink`, `ZeekrCarData` and `ZeekrCar`. They hold no street, track, phone address or password.

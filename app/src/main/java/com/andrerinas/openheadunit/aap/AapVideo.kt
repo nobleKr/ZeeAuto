@@ -9,12 +9,14 @@ import java.nio.ByteBuffer
 /**
  * @param codecName / [forceSoftware] override the user's video settings for a stream that is not
  * the main screen: the dashboard is always H.264 on the hardware decoder.
+ * @param mirror also gets every whole frame (buffer, offset, size), valid only during the call.
  */
 internal class AapVideo(
     private val videoDecoder: VideoDecoder,
     private val settings: Settings,
     private val codecName: String? = null,
     private val forceSoftware: Boolean? = null,
+    private val mirror: ((ByteArray, Int, Int) -> Unit)? = null,
     private val onFrameCorrupted: () -> Unit,
 ) {
 
@@ -254,6 +256,7 @@ internal class AapVideo(
             is VideoFragmentAssembler.Action.DecodeWhole -> {
                 messageBuffer.clear()
                 videoDecoder.decode(buf, action.payloadOffset, len - action.payloadOffset, forceSoftware ?: settings.forceSoftwareDecoding, codecName ?: settings.videoCodec)
+                mirror?.invoke(buf, action.payloadOffset, len - action.payloadOffset)
                 true
             }
 
@@ -310,6 +313,8 @@ internal class AapVideo(
                 } else {
                     videoDecoder.decode(messageBuffer.array(), 0, assembledSize, forceSoftware ?: settings.forceSoftwareDecoding, codecName ?: settings.videoCodec)
                 }
+
+                mirror?.invoke(messageBuffer.array(), 0, assembledSize)
 
                 messageBuffer.clear()
                 true

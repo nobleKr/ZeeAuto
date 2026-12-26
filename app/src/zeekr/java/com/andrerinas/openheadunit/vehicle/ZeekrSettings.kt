@@ -13,6 +13,13 @@ internal class ZeekrSettings(context: Context) {
         get() = Layout.values().getOrElse(prefs.getInt("cluster-layout", 0)) { Layout.AUTO }
         set(value) = prefs.edit().putInt("cluster-layout", value.ordinal).apply()
 
+    enum class Card { OFF, HOME, EVERYWHERE }
+
+    /** Where the dashboard map also shows as a card on the centre screen while Android Auto is in the background. */
+    var card: Card
+        get() = Card.values().getOrElse(prefs.getInt("map-card", 0)) { Card.OFF }
+        set(value) = prefs.edit().putInt("map-card", value.ordinal).apply()
+
     var hudMap: Boolean by flag("hud-map", true)
 
     /** Land black and roads lit, as the stock HUD map; otherwise the map as the phone draws it. */

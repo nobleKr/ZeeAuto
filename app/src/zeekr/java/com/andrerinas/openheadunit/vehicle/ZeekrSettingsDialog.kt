@@ -9,6 +9,7 @@ import android.widget.ListView
 import android.widget.TextView
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.AppPermissions
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** The Zeekr edition's own settings: a tap changes a value, which is kept at once. */
@@ -28,6 +29,16 @@ internal object ZeekrSettingsDialog {
             }) { settings.layout = ZeekrSettings.Layout.values().let { all -> all[(settings.layout.ordinal + 1) % all.size] } },
             Row(R.string.zeekr_hud_map, R.string.zeekr_hud_map_description, { onOff(settings.hudMap) }) { settings.hudMap = !settings.hudMap },
             Row(R.string.zeekr_hud_dark, R.string.zeekr_hud_dark_description, { onOff(settings.hudDark) }) { settings.hudDark = !settings.hudDark },
+            Row(R.string.zeekr_card, R.string.zeekr_card_description, {
+                when (settings.card) {
+                    ZeekrSettings.Card.OFF -> R.string.zeekr_off
+                    ZeekrSettings.Card.HOME -> R.string.zeekr_card_home
+                    ZeekrSettings.Card.EVERYWHERE -> R.string.zeekr_card_everywhere
+                }
+            }) {
+                settings.card = ZeekrSettings.Card.values().let { all -> all[(settings.card.ordinal + 1) % all.size] }
+                askForCard(activity, settings.card)
+            },
             Row(R.string.zeekr_media, R.string.zeekr_media_description, { onOff(settings.mediaCenter) }) { settings.mediaCenter = !settings.mediaCenter },
             Row(R.string.zeekr_media_select, R.string.zeekr_media_select_description, { onOff(settings.mediaSelect) }) { settings.mediaSelect = !settings.mediaSelect },
             Row(R.string.zeekr_bluetooth_music, R.string.zeekr_bluetooth_music_description, { onOff(settings.dropBluetoothMusic) }) {
@@ -46,6 +57,19 @@ internal object ZeekrSettingsDialog {
             adapter.notifyDataSetChanged()
         }
         dialog.setView(list).show()
+    }
+
+    /** Opens the system screen of the one permission the card misses, if any. */
+    private fun askForCard(activity: Activity, card: ZeekrSettings.Card) {
+        val action = when {
+            card == ZeekrSettings.Card.OFF -> return
+            !AppPermissions.isOverlayGranted(activity) -> "android.settings.action.MANAGE_OVERLAY_PERMISSION"
+            card == ZeekrSettings.Card.HOME && !ZeekrHomeScreen.permitted(activity) -> android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS
+            else -> return
+        }
+        runCatching { activity.startActivity(android.content.Intent(action)) }.onFailure {
+            android.widget.Toast.makeText(activity, R.string.cluster_map_overlay_unavailable, android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     private class RowAdapter(private val context: Context, private val rows: List<Row>) : BaseAdapter() {

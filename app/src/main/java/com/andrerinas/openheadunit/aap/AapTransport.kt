@@ -82,6 +82,7 @@ class AapTransport(
         AapVideo(
             com.andrerinas.openheadunit.App.provide(context).clusterVideoDecoder, settings,
             codecName = VideoDecoder.CodecType.H264.settingsValue, forceSoftware = false,
+            mirror = com.andrerinas.openheadunit.vehicle.VehicleEdition.dashboardMirror,
         ) {
             send(VideoFocusEvent(gain = true, unsolicited = true, channel = Channel.ID_CLUSTER_VID))
         }

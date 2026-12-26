@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.vehicle
 
+import android.app.Activity
+import android.app.Application
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Bitmap
@@ -34,17 +36,19 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Android Auto's dashboard map on a Zeekr: on the instrument cluster in the layout the driver chose
- * in the car, and, while guidance runs, a small cut-out of it on the windshield HUD.
+ * in the car; while guidance runs, a small cut-out of it on the windshield HUD; and, if asked for, a card on
+ * the centre screen while the app is in the background.
  *
  * The phone sends one dashboard picture, so the HUD map is a copy of its part around the car.
  */
 internal object ZeekrClusterMap : VehicleClusterMap {
     private const val TICK_MS = 700L
-    private const val HUD_FRAME_MS = 150L
-    private const val HUD_REDUCTION = 2
+    private const val COPY_MS = 150L
+    private const val COPY_REDUCTION = 2
 
     /** What the background tick read from the car. */
-    private data class CarState(val centre: Boolean, val dark: Boolean, val hud: Boolean, val hudAr: Boolean, val hudDark: Boolean)
+    private data class CarState(val centre: Boolean, val dark: Boolean, val hud: Boolean, val hudAr: Boolean, val hudDark: Boolean,
+                                val card: Boolean)
 
     private val main = Handler(Looper.getMainLooper())
     private var app: Context? = null
@@ -59,6 +63,12 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private var state: CarState? = null
     private var frame: Bitmap? = null
     private var hudRefused = false
+    private var card: ZeekrMapCard? = null
+    private var cardRefused = false
+
+    /** The app's screens that can be seen. */
+    private val screens = HashSet<Activity>()
+    private var watchingScreens = false
 
     override fun display(context: Context): Display? = findDashboard(context)?.first
 
@@ -70,6 +80,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     override fun show(context: Context) {
         val application = context.applicationContext
         app = application
+        watchScreens(application, context)
         if (!App.provide(application).settings.clusterMapEnabled || dashboard?.isShowing == true) return
         val found = findDashboard(application)
         if (found == null) {
@@ -90,7 +101,9 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     override fun dismiss() {
         ticker?.shutdownNow()
         ticker = null
-        main.removeCallbacks(copyToHud)
+        main.removeCallbacks(copyMap)
+        hideCard()
+        cardRefused = false
         listOf(hud, dashboard).forEach { panel -> runCatching { panel?.dismiss() } }
         releaseSurface("dashboard map closed")
         hud = null
@@ -106,6 +119,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private fun startTicker(context: Context) {
         ticker?.shutdownNow()
         val settings = ZeekrSettings(context)
+        val home = ZeekrHomeScreen(context)
         val hasCentre = shape.centre != null
         var told = false
         ticker = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "zeekr-map").apply { isDaemon = true } }.also {
@@ -123,6 +137,12 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                         hud = wantsHud,
                         hudAr = wantsHud && ZeekrProjection.hudAr(context),
                         hudDark = settings.hudDark,
+                        card = when (settings.card) {
+                            ZeekrSettings.Card.OFF -> false
+                            // Without the permission nobody can tell, and a map over an app beats no map.
+                            ZeekrSettings.Card.HOME -> !ZeekrHomeScreen.permitted(context) || runCatching { home.inFront() }.getOrDefault(false)
+                            ZeekrSettings.Card.EVERYWHERE -> true
+                        } && AppPermissions.isOverlayGranted(context),
                     )
                     main.post { if (ticker === it) apply(next) }
                 } catch (error: Exception) {
@@ -137,7 +157,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         val before = state
         state = next
         if (next != before) AppLog.i("ZeekrClusterMap: layout=${if (next.centre) "centre" else "side"} " +
-            "dark=${next.dark} HUD map=${next.hud} AR=${next.hudAr}")
+            "dark=${next.dark} HUD map=${next.hud} AR=${next.hudAr} card allowed=${next.card}")
         val settings = App.provide(context).settings
         val (x, y) = ZeekrMapLayout.shift(shape, next.centre, settings.clusterMarkerX, settings.clusterMarkerY)
         map?.apply {
@@ -146,11 +166,40 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         }
         // The car masks the side map itself. In the centre a dark map fades into the dashboard, as the stock one.
         fade?.visibility = if (next.centre && next.dark) View.VISIBLE else View.GONE
-        if (next.hud == (before?.hud == true) && (hud != null || !next.hud)) return
-        main.removeCallbacks(copyToHud)
-        if (next.hud) {
-            if (showHud(context)) main.post(copyToHud)
-        } else hudMap?.clear()
+        if (next.hud != (before?.hud == true) || (next.hud && hud == null)) {
+            if (next.hud) showHud(context) else hudMap?.clear()
+        }
+        if (next.card && screens.isEmpty()) showCard(context) else hideCard()
+        main.removeCallbacks(copyMap)
+        if (copiesWanted()) main.post(copyMap)
+    }
+
+    private fun showCard(context: Context) {
+        if (card != null || cardRefused) return
+        val next = ZeekrMapCard(context, shape)
+        if (next.show()) card = next else cardRefused = true
+    }
+
+    private fun hideCard() {
+        card?.hide()
+        card = null
+    }
+
+    /** The card goes the moment a screen of the app comes up; the tick brings it back. */
+    private fun watchScreens(application: Context, caller: Context) {
+        if (watchingScreens) return
+        watchingScreens = true
+        // This screen's own start has already been announced.
+        (caller as? Activity)?.let(screens::add)
+        (application as Application).registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) { screens.add(activity); hideCard() }
+            override fun onActivityStopped(activity: Activity) { screens.remove(activity) }
+            override fun onActivityDestroyed(activity: Activity) { screens.remove(activity) }
+            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        })
     }
 
     private fun showHud(context: Context): Boolean {
@@ -172,26 +221,28 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         return true
     }
 
-    /** Copies the dashboard map to the HUD a few times a second; the picture is under 200 pixels wide. */
-    private val copyToHud = object : Runnable {
+    private fun copiesWanted() = (state?.hud == true && hudMap != null) || card?.wantsCopies == true
+
+    /** Copies the dashboard map a few times a second: to the HUD, and to the card until it has its own video. */
+    private val copyMap = object : Runnable {
         override fun run() {
             val source = map
-            val target = hudMap
             val now = state
-            if (source == null || target == null || now?.hud != true) return
+            if (source == null || now == null || !copiesWanted()) return
             try {
-                val copy = frame ?: Bitmap.createBitmap(ZeekrMapLayout.FRAME_W / HUD_REDUCTION,
-                    ZeekrMapLayout.FRAME_H / HUD_REDUCTION, Bitmap.Config.ARGB_8888).also { frame = it }
+                val copy = frame ?: Bitmap.createBitmap(ZeekrMapLayout.FRAME_W / COPY_REDUCTION,
+                    ZeekrMapLayout.FRAME_H / COPY_REDUCTION, Bitmap.Config.ARGB_8888).also { frame = it }
                 if (source.isAvailable) {
                     source.getBitmap(copy)
-                    target.update(copy, shape, HUD_REDUCTION, now.hudAr, now.hudDark)
+                    if (now.hud) hudMap?.update(copy, shape, COPY_REDUCTION, now.hudAr, now.hudDark)
+                    card?.showCopy(copy, COPY_REDUCTION)
                 }
             } catch (error: RuntimeException) {
-                AppLog.w("ZeekrClusterMap: copying the map to the HUD failed (${error.javaClass.simpleName}); stopped")
-                target.clear()
+                AppLog.w("ZeekrClusterMap: copying the map failed (${error.javaClass.simpleName})")
+                hudMap?.clear()
                 return
             }
-            main.postDelayed(this, HUD_FRAME_MS)
+            main.postDelayed(this, COPY_MS)
         }
     }
 

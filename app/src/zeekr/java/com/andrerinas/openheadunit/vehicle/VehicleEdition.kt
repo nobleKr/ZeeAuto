@@ -21,6 +21,8 @@ internal object VehicleEdition {
 
     val clusterMap: VehicleClusterMap? = ZeekrClusterMap
 
+    val dashboardMirror: ((ByteArray, Int, Int) -> Unit)? = ZeekrCardVideo::onFrame
+
     fun onPhone(address: String) = ZeekrMusicLink.onPhone(address)
 
     fun onSessionStarted(context: Context, press: (Int) -> Unit) {
@@ -30,6 +32,7 @@ internal object VehicleEdition {
 
     fun onSessionEnded(context: Context) {
         ZeekrMedia.stop()
+        ZeekrCardVideo.onSessionEnded()
         ZeekrMusicLink.stop(context)
     }
 

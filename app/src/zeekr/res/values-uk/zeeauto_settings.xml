@@ -14,6 +14,10 @@
     <string name="zeekr_hud_map_description">Невелика мапа навколо машини на лобовому склі під час ведення маршрутом. Потрібні ввімкнені вказівки та мапа на панелі приладів.</string>
     <string name="zeekr_hud_dark">Затемнювати мапу на HUD</string>
     <string name="zeekr_hud_dark_description">Світяться лише дороги й маршрут, як на штатному HUD; світла мапа перетворюється на темну. Якщо вимкнено, мапа така, як її малює телефон. Діє одразу.</string>
+    <string name="zeekr_card">Мапа на центральному екрані</string>
+    <string name="zeekr_card_description">Поки Android Auto згорнуто, показувати мапу панелі приладів карткою. Дотик відкриває Android Auto, перетягування рухає картку, щипок змінює розмір. Потрібні мапа на панелі приладів, показ поверх інших застосунків і, для варіанта «на головному екрані», доступ до історії використання.</string>
+    <string name="zeekr_card_home">на головному екрані</string>
+    <string name="zeekr_card_everywhere">поверх усіх застосунків</string>
     <string name="zeekr_media">Медіацентр машини</string>
     <string name="zeekr_media_description">Показувати трек Android Auto в машині та керувати ним звідти. Діє під час наступного підключення.</string>
     <string name="zeekr_media_select">Вибирати Android Auto автоматично</string>
