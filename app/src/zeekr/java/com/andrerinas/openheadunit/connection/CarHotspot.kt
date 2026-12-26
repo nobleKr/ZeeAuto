@@ -34,7 +34,7 @@ internal object CarHotspot {
     @Volatile private var askedByItself = false
     private var dialogOpen = false
 
-    fun describe(): String = "read=$lastRead; start=$lastStart; car service=${App.instance?.let(VehicleHotspotStart::available)}"
+    fun describe(): String? = "read=$lastRead; start=$lastStart; car service=${App.instance?.let(VehicleHotspotStart::available)}"
 
     /** The name and key saved in the car, or null when the car does not let this build read them. */
     fun read(context: Context): SoftApCredentials? {
