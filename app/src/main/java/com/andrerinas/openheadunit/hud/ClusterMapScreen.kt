@@ -23,6 +23,7 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.protocol.messages.ClusterDisplayServices
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.AppPermissions
+import com.andrerinas.openheadunit.vehicle.VehicleEdition
 
 /**
  * Shows the Android Auto cluster stream on BYD's instrument-cluster projection display.
@@ -272,6 +273,7 @@ internal class ClusterMapScreen(
 
         /** Shows the dashboard map while a session with it enabled is up. Safe to call repeatedly. */
         fun show(context: Context) {
+            VehicleEdition.clusterMap?.let { return it.show(context) }
             showContext = java.lang.ref.WeakReference(context)
             decoderContext = java.lang.ref.WeakReference(context.applicationContext)
             val settings = App.provide(context).settings
@@ -319,6 +321,7 @@ internal class ClusterMapScreen(
 
         /** DiAuto's screen is going away: closes the map only if that screen owns its window. */
         fun onScreenHidden() {
+            VehicleEdition.clusterMap?.let { return it.onScreenHidden() }
             if (currentOwner == Owner.SCREEN) {
                 closeWindow(keepSurface = false)
                 releaseSharedSurface("DiAuto's screen hidden")
@@ -327,6 +330,7 @@ internal class ClusterMapScreen(
 
         /** The session ended. */
         fun dismiss() {
+            VehicleEdition.clusterMap?.let { return it.dismiss() }
             closeWindow(keepSurface = false)
             // A surface kept for a move that never found its window is released here.
             releaseSharedSurface("session ended")
@@ -346,6 +350,7 @@ internal class ClusterMapScreen(
         }
 
         fun findDisplay(context: Context): Display? {
+            VehicleEdition.clusterMap?.let { return it.display(context) }
             val displays = (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)
                 ?.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION) ?: return null
             // Measured DiLink 5.1: the layer the cluster shows for the car's theme, and no other.

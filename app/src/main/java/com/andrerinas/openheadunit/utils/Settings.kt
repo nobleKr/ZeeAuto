@@ -118,7 +118,7 @@ class Settings(private val context: Context) {
     // Instrument-cluster ("dashboard") map from Android Auto. Declared to the phone at connection
     // time, so changes apply on the next connection. See hud/ClusterMapConfig.
     var clusterMapEnabled: Boolean
-        get() = prefs.getBoolean("cluster-map-enabled", false)
+        get() = prefs.getBoolean("cluster-map-enabled", com.andrerinas.openheadunit.vehicle.VehicleEdition.DASHBOARD_DEFAULT)
         set(value) { prefs.edit().putBoolean("cluster-map-enabled", value).apply() }
 
     var clusterMapSize: Int

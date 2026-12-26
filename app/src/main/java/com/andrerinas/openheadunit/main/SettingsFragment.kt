@@ -1316,7 +1316,9 @@ class SettingsFragment : Fragment() {
                             getString(R.string.cluster_theme_simple)),
                         pendingClusterTheme ?: 0) { pendingClusterTheme = it }
                 }
-                items.add(SettingItem.ToggleSettingEntry(
+                // The BYD panel's own layouts; an edition with its own dashboard map has none of them.
+                val bydLayouts = com.andrerinas.openheadunit.vehicle.VehicleEdition.clusterMap == null
+                if (bydLayouts) items.add(SettingItem.ToggleSettingEntry(
                     stableId = "clusterTurnCardOverlay",
                     nameResId = R.string.cluster_turn_card_overlay,
                     descriptionResId = R.string.cluster_turn_card_overlay_description,
@@ -1326,14 +1328,14 @@ class SettingsFragment : Fragment() {
                         checkChanges()
                     }
                 ))
-                choice("clusterMapSize", R.string.cluster_map_size,
+                if (bydLayouts) choice("clusterMapSize", R.string.cluster_map_size,
                     arrayOf(getString(R.string.cluster_map_size_normal), getString(R.string.cluster_map_size_large)),
                     pendingClusterMapSize ?: 0) { pendingClusterMapSize = it }
                 choice("clusterMapDetail", R.string.cluster_map_detail,
                     arrayOf(getString(R.string.cluster_map_detail_small), getString(R.string.cluster_map_detail_normal),
                         getString(R.string.cluster_map_detail_large), getString(R.string.cluster_map_detail_extra_large)),
                     pendingClusterMapDetail ?: 1) { pendingClusterMapDetail = it }
-                choice("clusterMapWidth", R.string.cluster_map_width,
+                if (bydLayouts) choice("clusterMapWidth", R.string.cluster_map_width,
                     arrayOf(getString(R.string.cluster_map_width_compact), getString(R.string.cluster_map_width_wide),
                         getString(R.string.cluster_map_width_full)),
                     pendingClusterMapWidth ?: 0) { pendingClusterMapWidth = it }
@@ -1367,7 +1369,7 @@ class SettingsFragment : Fragment() {
                         updateSettingsList()
                     }
                 ))
-                items.add(SettingItem.InfoBanner(
+                if (bydLayouts) items.add(SettingItem.InfoBanner(
                     stableId = "clusterMapHint",
                     textResId = R.string.cluster_map_hint
                 ))

@@ -4,4 +4,7 @@
     <string name="byd_navigation_title">Указания на приборной панели и HUD</string>
     <string name="byd_navigation_description">Передавать следующий манёвр, расстояние, улицу и время прибытия на штатную приборную панель и проекцию Zeekr.</string>
     <string name="byd_left_hand_traffic_description">Круговое движение по часовой стрелке, как в Великобритании, Японии или Австралии. Оставьте выключенным при правостороннем движении. Используется для показа номера съезда с кольца на приборной панели.</string>
+    <string name="cluster_map_title">Карта Android Auto на приборной панели</string>
+    <string name="cluster_map_description">Показывать карту навигационного приложения (Google Карты, Waze) на приборной панели Zeekr. Применяется при следующем подключении.</string>
+    <string name="cluster_map_overlay_hint">Если карта на приборной панели закрывается при открытии другого приложения, разрешите ZeeAuto показ поверх других приложений.</string>
 </resources>

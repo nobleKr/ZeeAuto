@@ -4,4 +4,7 @@
     <string name="byd_navigation_title">Directions on the car’s dashboard and HUD</string>
     <string name="byd_navigation_description">Send the next turn, its distance and street, and the arrival time to the Zeekr’s own dashboard and windshield HUD.</string>
     <string name="byd_left_hand_traffic_description">Roundabouts turn clockwise, as in the UK, Japan or Australia. Leave off where traffic keeps right. Used to show the roundabout exit number on the dashboard.</string>
+    <string name="cluster_map_title">Android Auto map on the dashboard</string>
+    <string name="cluster_map_description">Show the navigation app’s own dashboard map (Google Maps, Waze) on the Zeekr’s instrument cluster. Applies on the next connection.</string>
+    <string name="cluster_map_overlay_hint">If the dashboard map closes when another app opens, allow ZeeAuto to display over other apps.</string>
 </resources>

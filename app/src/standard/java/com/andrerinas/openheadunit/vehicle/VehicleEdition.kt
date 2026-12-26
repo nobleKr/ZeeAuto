@@ -20,4 +20,7 @@ internal object VehicleEdition {
 
     /** Takes each complete guidance, repeated every second, and null when there is none. */
     fun navigationOutput(context: Context): ((BydGuidance?) -> Unit)? = null
+
+    /** This car's own dashboard map, or null for the BYD one. */
+    val clusterMap: VehicleClusterMap? = null
 }

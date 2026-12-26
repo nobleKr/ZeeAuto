@@ -15,4 +15,6 @@ internal object VehicleEdition {
 
     fun navigationOutput(context: Context): ((BydGuidance?) -> Unit)? =
         if (ZeekrCar.present) ZeekrNavigationOutput(context)::update else null
+
+    val clusterMap: VehicleClusterMap? = ZeekrClusterMap
 }

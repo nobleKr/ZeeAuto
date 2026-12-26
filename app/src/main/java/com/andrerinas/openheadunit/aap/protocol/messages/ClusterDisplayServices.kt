@@ -6,6 +6,7 @@ import com.andrerinas.openheadunit.aap.protocol.proto.Media
 import com.andrerinas.openheadunit.hud.ClusterMapConfig
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.vehicle.VehicleEdition
 
 /**
  * The extra services that declare the BYD dashboard to the phone as a second display.
@@ -16,7 +17,7 @@ import com.andrerinas.openheadunit.utils.Settings
 internal object ClusterDisplayServices {
 
 
-    fun profile(context: android.content.Context, settings: Settings): ClusterMapConfig.Profile = ClusterMapConfig.profile(
+    fun profile(context: android.content.Context, settings: Settings): ClusterMapConfig.Profile = VehicleEdition.clusterMap?.profile(settings) ?: ClusterMapConfig.profile(
         ClusterMapConfig.Size.of(settings.clusterMapSize),
         ClusterMapConfig.Detail.of(settings.clusterMapDetail),
         settings.clusterMarkerX,
@@ -46,6 +47,10 @@ internal object ClusterDisplayServices {
 
     fun build(context: android.content.Context, settings: Settings): List<Control.Service> {
         if (!settings.clusterMapEnabled) return emptyList()
+        if (VehicleEdition.clusterMap?.let { it.display(context) == null } == true) {
+            AppLog.w("[ServiceDiscovery] No dashboard display on this car, so none is announced")
+            return emptyList()
+        }
         val p = profile(context, settings)
         AppLog.i("[ServiceDiscovery] Announcing dashboard display: theme=${theme(context, settings)} " +
             "codec=${p.codecWidth}x${p.codecHeight} content=${p.contentWidth}x${p.contentHeight} " +

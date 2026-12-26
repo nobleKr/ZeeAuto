@@ -1,0 +1,30 @@
+package com.andrerinas.openheadunit.vehicle
+
+import android.content.Context
+
+/** The Zeekr edition's own choices, kept apart from DiAuto's settings. All but the last apply at once. */
+internal class ZeekrSettings(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("zeekr", Context.MODE_PRIVATE)
+
+    enum class Layout { AUTO, SIDE, CENTRE }
+
+    /** Where the dashboard shows the map; [Layout.AUTO] follows the layout chosen in the car. */
+    var layout: Layout
+        get() = Layout.values().getOrElse(prefs.getInt("cluster-layout", 0)) { Layout.AUTO }
+        set(value) = prefs.edit().putInt("cluster-layout", value.ordinal).apply()
+
+    var hudMap: Boolean by flag("hud-map", true)
+    var mediaCenter: Boolean by flag("media-center", true)
+
+    /** Select the phone as the car's music source by itself, as opposed to when the driver picks it. */
+    var mediaSelect: Boolean by flag("media-select", true)
+
+    /** Drop the car's own Bluetooth music link to the phone during a session. */
+    var dropBluetoothMusic: Boolean by flag("drop-bluetooth-music", false)
+
+    private fun flag(key: String, default: Boolean) = object : kotlin.properties.ReadWriteProperty<ZeekrSettings, Boolean> {
+        override fun getValue(thisRef: ZeekrSettings, property: kotlin.reflect.KProperty<*>) = prefs.getBoolean(key, default)
+        override fun setValue(thisRef: ZeekrSettings, property: kotlin.reflect.KProperty<*>, value: Boolean) =
+            prefs.edit().putBoolean(key, value).apply()
+    }
+}
