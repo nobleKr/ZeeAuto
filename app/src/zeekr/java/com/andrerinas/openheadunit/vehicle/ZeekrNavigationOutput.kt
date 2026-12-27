@@ -15,7 +15,8 @@ import java.lang.reflect.Proxy
  */
 internal class ZeekrNavigationOutput(private val context: Context) {
     private class Navigation(val target: Any, val infoType: Class<*>, val update: Method, val etaType: Class<*>?,
-                             val updateEta: Method?, val started: Method, val stopped: Method)
+                             val updateEta: Method?, val laneType: Class<*>?, val updateLanes: Method?,
+                             val started: Method, val stopped: Method)
 
     @Volatile private var navigation: Navigation? = null
     private var watching = false
@@ -25,6 +26,11 @@ internal class ZeekrNavigationOutput(private val context: Context) {
     private var lastHud: String? = null
     private var lastTurn = -1
     private var lastSecond = -1
+    private val settings = ZeekrSettings(context)
+
+    /** The lane pictures on the dashboard, and the connection they went through. */
+    private var lastLanes = emptyList<Int>()
+    private var lanesOn: Navigation? = null
 
     fun update(guidance: BydGuidance?) {
         current = guidance
@@ -66,6 +72,7 @@ internal class ZeekrNavigationOutput(private val context: Context) {
                 )))
             }
         }
+        showLanes(if (settings.lanes) ZeekrLanes.pictures(guidance) else emptyList())
         val hud = ZeekrHudMessages.turn(ZeekrTurn.hud(guidance.clusterIcon), distance, guidance.road, seconds, meters,
             ZeekrTurn.hudExit(guidance.clusterIcon, guidance.roundaboutExit), ZeekrTurn.hud(guidance.secondIcon))
         if (hud != lastHud && ZeekrCar.send(context, ZeekrHudMessages.TURN, hud)) lastHud = hud
@@ -88,12 +95,35 @@ internal class ZeekrNavigationOutput(private val context: Context) {
         if (!guiding && !announced) return
         if (guiding) {
             guiding = false
+            showLanes(emptyList())
             navigation?.let { n -> ZeekrCar.attempt("guidance stop") { n.stopped.invoke(n.target) } }
             AppLog.i("ZeekrNavigation: guidance ended")
         }
         // Tried again at the next call when the car did not take it: a stuck status keeps the HUD in navigation.
         if (announced && ZeekrCar.send(context, ZeekrHudMessages.GUIDANCE_STATUS, ZeekrHudMessages.guidanceStatus(false))) {
             announced = false
+        }
+    }
+
+    /** Sent when they change. No lanes take the old ones away, as in the stock navigation. */
+    private fun showLanes(pictures: List<Int>) {
+        val n = navigation ?: return
+        if (lanesOn !== n) {
+            lanesOn = n
+            lastLanes = emptyList()
+        }
+        val type = n.laneType ?: return
+        val send = n.updateLanes ?: return
+        if (pictures == lastLanes) return
+        val lanes = if (pictures.isEmpty()) null else java.lang.reflect.Array.newInstance(type, pictures.size).also { array ->
+            pictures.forEachIndexed { index, picture ->
+                java.lang.reflect.Array.set(array, index, getters(type, mapOf("getLaneNumber" to index, "getLaneBackIconId" to picture)))
+            }
+        }
+        ZeekrCar.attempt("dashboard lanes") {
+            send.invoke(n.target, *arrayOf<Any?>(lanes))
+            lastLanes = pictures
+            AppLog.i("ZeekrNavigation: lanes $pictures")
         }
     }
 
@@ -106,12 +136,14 @@ internal class ZeekrNavigationOutput(private val context: Context) {
             val type = Class.forName(NAVI)
             val info = Class.forName("$NAVI\$INavigationInfo")
             val eta = runCatching { Class.forName("$NAVI\$IEtaInfo") }.getOrNull()
+            val lane = runCatching { Class.forName("$NAVI\$ILaneInfo") }.getOrNull()
             Navigation(target, info, type.getMethod("updateNavigationInfo", info), eta,
-                eta?.let { runCatching { type.getMethod("updateETAInfo", it) }.getOrNull() },
+                eta?.let { runCatching { type.getMethod("updateETAInfo", it) }.getOrNull() }, lane,
+                lane?.let { runCatching { type.getMethod("updateLaneInfo", java.lang.reflect.Array.newInstance(it, 0).javaClass) }.getOrNull() },
                 type.getMethod("notifyTurnByTurnStarted"), type.getMethod("notifyTurnByTurnStopped"))
         }
         navigation?.let { n ->
-            AppLog.i("ZeekrNavigation: connected to the dashboard, arrival time supported=${n.updateEta != null}")
+            AppLog.i("ZeekrNavigation: connected to the dashboard, arrival time supported=${n.updateEta != null}, lanes supported=${n.updateLanes != null}")
             // The service came up, or came back, in the middle of a route.
             if (guiding) ZeekrCar.attempt("guidance start") { n.started.invoke(n.target) }
         }

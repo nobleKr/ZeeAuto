@@ -27,6 +27,7 @@ internal object ZeekrSettingsDialog {
                     ZeekrSettings.Layout.CENTRE -> R.string.zeekr_layout_centre
                 }
             }) { settings.layout = ZeekrSettings.Layout.values().let { all -> all[(settings.layout.ordinal + 1) % all.size] } },
+            Row(R.string.zeekr_lanes, R.string.zeekr_lanes_description, { onOff(settings.lanes) }) { settings.lanes = !settings.lanes },
             Row(R.string.zeekr_hud_map, R.string.zeekr_hud_map_description, { onOff(settings.hudMap) }) { settings.hudMap = !settings.hudMap },
             Row(R.string.zeekr_hud_dark, R.string.zeekr_hud_dark_description, { onOff(settings.hudDark) }) { settings.hudDark = !settings.hudDark },
             Row(R.string.zeekr_card, R.string.zeekr_card_description, {

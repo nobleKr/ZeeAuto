@@ -10,6 +10,8 @@
     <string name="zeekr_layout_auto">як вибрано в машині</string>
     <string name="zeekr_layout_side">збоку</string>
     <string name="zeekr_layout_centre">по центру</string>
+    <string name="zeekr_lanes">Смуги на панелі приладів</string>
+    <string name="zeekr_lanes_description">Показувати перед поворотом, яку смугу зайняти, якщо навігатор на телефоні передає смуги. Діє одразу.</string>
     <string name="zeekr_hud_map">Мапа на HUD</string>
     <string name="zeekr_hud_map_description">Невелика мапа навколо машини на лобовому склі під час ведення маршрутом. Потрібні ввімкнені вказівки та мапа на панелі приладів.</string>
     <string name="zeekr_hud_dark">Затемнювати мапу на HUD</string>

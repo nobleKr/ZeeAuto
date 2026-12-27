@@ -21,7 +21,7 @@ class ZeekrSettingsTest {
     @Test fun theCardAndTheBluetoothChangeAreOffAtFirst() {
         val settings = ZeekrSettings(context)
         assertEquals(ZeekrSettings.Layout.AUTO, settings.layout)
-        assertTrue(settings.hudMap && settings.mediaCenter && settings.mediaSelect)
+        assertTrue(settings.lanes && settings.hudMap && settings.mediaCenter && settings.mediaSelect)
         assertFalse(settings.dropBluetoothMusic)
         assertEquals(ZeekrSettings.Card.OFF, settings.card)
     }

@@ -24,6 +24,9 @@ internal class ZeekrSettings(context: Context) {
 
     /** Land black and roads lit, as the stock HUD map; otherwise the map as the phone draws it. */
     var hudDark: Boolean by flag("hud-dark", true)
+
+    /** The lanes before a turn on the dashboard, where the phone sends them. */
+    var lanes: Boolean by flag("cluster-lanes", true)
     var mediaCenter: Boolean by flag("media-center", true)
 
     /** Select the phone as the car's music source by itself, as opposed to when the driver picks it. */

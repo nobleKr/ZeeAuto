@@ -10,6 +10,8 @@
     <string name="zeekr_layout_auto">as chosen in the car</string>
     <string name="zeekr_layout_side">on the side</string>
     <string name="zeekr_layout_centre">in the middle</string>
+    <string name="zeekr_lanes">Lanes on the dashboard</string>
+    <string name="zeekr_lanes_description">Show which lane to take before a turn, when the navigation app on the phone sends lanes. Applies at once.</string>
     <string name="zeekr_hud_map">Map on the HUD</string>
     <string name="zeekr_hud_map_description">A small map around the car on the windshield while guidance runs. Needs the dashboard map and directions to be on.</string>
     <string name="zeekr_hud_dark">Darken the HUD map</string>
