@@ -1,7 +1,7 @@
 package com.andrerinas.openheadunit.vehicle
 
 /**
- * The two messages the HUD listens for: that navigation is running, and the next turn. The car's receiver
+ * The messages about navigation the HUD listens for: that it is running, its state, and the next turn. The car's receiver
  * expects every field, so those Android Auto has no value for stay at zero, as the stock navigation leaves them:
  * the distance to the second turn is one, and the angle of a roundabout's exit another, as the car's meaning of
  * it is not known.
@@ -9,6 +9,11 @@ package com.andrerinas.openheadunit.vehicle
 internal object ZeekrHudMessages {
     const val GUIDANCE_STATUS = 1342245632
     const val TURN = 1342243328
+
+    /** The state under its own number, with the values the stock navigation sends when guidance starts and is stopped. */
+    const val STATE = 1342243840
+    const val STARTED = 7
+    const val STOPPED = 9
     private const val ROUTE_NAME = "zeeauto"
 
     fun guidanceStatus(active: Boolean): String = obj(
@@ -23,6 +28,8 @@ internal object ZeekrHudMessages {
         "vRouteUuid" to number(1),
         "vStraightDist" to number(0),
     )
+
+    fun state(value: Int): String = number(value)
 
     fun turn(turn: Int, meters: Int, road: String, secondsLeft: Long, metersLeft: Long, exit: Int = 0, second: Int = 0): String = obj(
         "isValidate" to "false",

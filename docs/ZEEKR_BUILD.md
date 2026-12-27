@@ -66,6 +66,7 @@ has been confirmed in a car yet.
 | Turn, distance, street, time left | ECARX dashboard and HUD messages, once a second | Navigation, on |
 | Turn after the next one, roundabout exit on the HUD | the same messages; without its distance, which Android Auto does not send | Navigation, on |
 | Lanes before a turn | the dashboard's own lane pictures; none when one lane has no picture or there are more than 8 | *Zeekr*, on |
+| Navigation state 7 and 9 | sent beside the guidance status | *Zeekr*, off |
 | Dashboard map | car at the stock position; side or centre layout on the 2560x536 cluster of the 001, no map in its layout without one | Navigation, on; layout in *Zeekr* |
 | HUD map | copy of the dashboard map around the car, while guidance runs; darkened or as it is | *Zeekr*, on |
 | Calibration grid | numbered panel pixels over the dashboard map, also without a phone; green side window, blue middle window, pink the phone's area | *Zeekr*, off, not kept |
@@ -81,7 +82,8 @@ Limits:
   type where sizes repeat.
 - Which navigation apps send lanes, and how the dashboard draws them, has not been seen yet.
 - The stock navigation also reports its state under number 1342243840 (7 started, 8 new route, 9 stopped, 10
-  arrived). ZeeAuto does not: the driver assistance listens to it, and ZeePlay's HUD guidance does without.
+  arrived). ZeeAuto sends 7 and 9 only with *Report the navigation state* on: the driver assistance gets the
+  message too, and ZeePlay's HUD guidance does without it.
 - The car's speed and gear are not sent because the phone limits its functions by them, and DiAuto's own
   protocol file leaves the units open. The check in the car comes first.
 - The phone chooses where the marker goes inside the safe area. The marker sliders move the picture at once,

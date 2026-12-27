@@ -30,6 +30,9 @@ internal object ZeekrSettingsDialog {
             Row(R.string.zeekr_lanes, R.string.zeekr_lanes_description, { onOff(settings.lanes) }) { settings.lanes = !settings.lanes },
             Row(R.string.zeekr_hud_map, R.string.zeekr_hud_map_description, { onOff(settings.hudMap) }) { settings.hudMap = !settings.hudMap },
             Row(R.string.zeekr_hud_dark, R.string.zeekr_hud_dark_description, { onOff(settings.hudDark) }) { settings.hudDark = !settings.hudDark },
+            Row(R.string.zeekr_state, R.string.zeekr_state_description, { onOff(settings.navigationState) }) {
+                settings.navigationState = !settings.navigationState
+            },
             Row(R.string.zeekr_card, R.string.zeekr_card_description, {
                 when (settings.card) {
                     ZeekrSettings.Card.OFF -> R.string.zeekr_off

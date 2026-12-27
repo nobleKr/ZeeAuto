@@ -16,6 +16,8 @@
     <string name="zeekr_hud_map_description">A small map around the car on the windshield while guidance runs. Needs the dashboard map and directions to be on.</string>
     <string name="zeekr_hud_dark">Darken the HUD map</string>
     <string name="zeekr_hud_dark_description">Only roads and the route are lit, as on the stock HUD map; a light map is inverted. When off, the map is shown as the phone draws it. Applies at once.</string>
+    <string name="zeekr_state">Report the navigation state</string>
+    <string name="zeekr_state_description">Also tell the car that navigation started or stopped, as the stock map does. Turn on only if directions do not appear or stay on the HUD: the car’s driver assistance gets the same message. Applies at once.</string>
     <string name="zeekr_card">Map on the centre screen</string>
     <string name="zeekr_card_description">While Android Auto is in the background, show the dashboard map as a card. Tap opens Android Auto, drag moves the card, pinch resizes it. Needs the dashboard map, display over other apps and, for the home screen only, usage access.</string>
     <string name="zeekr_card_home">over the home screen</string>

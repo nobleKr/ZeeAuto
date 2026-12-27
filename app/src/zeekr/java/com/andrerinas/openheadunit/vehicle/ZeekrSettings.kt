@@ -27,6 +27,12 @@ internal class ZeekrSettings(context: Context) {
 
     /** The lanes before a turn on the dashboard, where the phone sends them. */
     var lanes: Boolean by flag("cluster-lanes", true)
+
+    /**
+     * Also report the navigation's state as the stock one does. Off at first: the car's driver assistance is
+     * told by the same message, and there is no route of the car's own behind it.
+     */
+    var navigationState: Boolean by flag("navigation-state", false)
     var mediaCenter: Boolean by flag("media-center", true)
 
     /** Select the phone as the car's music source by itself, as opposed to when the driver picks it. */

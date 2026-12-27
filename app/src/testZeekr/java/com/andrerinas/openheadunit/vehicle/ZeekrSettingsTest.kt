@@ -22,7 +22,7 @@ class ZeekrSettingsTest {
         val settings = ZeekrSettings(context)
         assertEquals(ZeekrSettings.Layout.AUTO, settings.layout)
         assertTrue(settings.lanes && settings.hudMap && settings.mediaCenter && settings.mediaSelect)
-        assertFalse(settings.dropBluetoothMusic)
+        assertFalse(settings.dropBluetoothMusic || settings.navigationState)
         assertEquals(ZeekrSettings.Card.OFF, settings.card)
     }
 

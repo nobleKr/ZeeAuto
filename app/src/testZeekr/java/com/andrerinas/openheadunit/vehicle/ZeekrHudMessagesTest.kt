@@ -37,6 +37,11 @@ class ZeekrHudMessagesTest {
         assertEquals(17, full.length())
     }
 
+    @Test fun theStateIsABareValue() {
+        assertEquals("{\"value\":7}", ZeekrHudMessages.state(ZeekrHudMessages.STARTED))
+        assertEquals("{\"value\":9}", ZeekrHudMessages.state(ZeekrHudMessages.STOPPED))
+    }
+
     @Test fun statusSwitchesOnAndOff() {
         assertEquals(1, JSONObject(ZeekrHudMessages.guidanceStatus(true)).number("vGuidanceStatus"))
         val off = JSONObject(ZeekrHudMessages.guidanceStatus(false))

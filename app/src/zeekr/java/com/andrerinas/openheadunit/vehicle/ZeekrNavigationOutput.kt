@@ -23,6 +23,7 @@ internal class ZeekrNavigationOutput(private val context: Context) {
     private var guiding = false
     private var guidingSince = 0L
     private var announced = false
+    private var stateTold = false
     private var lastHud: String? = null
     private var lastTurn = -1
     private var lastSecond = -1
@@ -83,6 +84,7 @@ internal class ZeekrNavigationOutput(private val context: Context) {
             if (announced) AppLog.i("ZeekrNavigation: the HUD was told that guidance runs, time left known=${seconds > 0}")
         }
         val second = ZeekrTurn.second(guidance.secondIcon)
+        if (settings.navigationState != stateTold && announced) tellState(settings.navigationState)
         if (turn != lastTurn || second != lastSecond) {
             lastTurn = turn
             lastSecond = second
@@ -92,17 +94,25 @@ internal class ZeekrNavigationOutput(private val context: Context) {
     }
 
     private fun stop() {
-        if (!guiding && !announced) return
+        if (!guiding && !announced && !stateTold) return
         if (guiding) {
             guiding = false
             showLanes(emptyList())
             navigation?.let { n -> ZeekrCar.attempt("guidance stop") { n.stopped.invoke(n.target) } }
             AppLog.i("ZeekrNavigation: guidance ended")
         }
+        if (stateTold) tellState(false)
         // Tried again at the next call when the car did not take it: a stuck status keeps the HUD in navigation.
         if (announced && ZeekrCar.send(context, ZeekrHudMessages.GUIDANCE_STATUS, ZeekrHudMessages.guidanceStatus(false))) {
             announced = false
         }
+    }
+
+    private fun tellState(started: Boolean) {
+        val state = if (started) ZeekrHudMessages.STARTED else ZeekrHudMessages.STOPPED
+        if (!ZeekrCar.send(context, ZeekrHudMessages.STATE, ZeekrHudMessages.state(state))) return
+        stateTold = started
+        AppLog.i("ZeekrNavigation: navigation state $state sent")
     }
 
     /** Sent when they change. No lanes take the old ones away, as in the stock navigation. */
