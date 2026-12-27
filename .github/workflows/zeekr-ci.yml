@@ -50,6 +50,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric downloads Android itself, past Gradle and its cache, and does not retry when
+      # Maven Central answers "too many requests".
+      - name: Cache Robolectric's Android
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
+          restore-keys: robolectric-
+
       - name: Test and assemble
         run: >
           ./gradlew -Pdiauto.edition=${{ matrix.edition }}
