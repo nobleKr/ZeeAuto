@@ -10,6 +10,10 @@
     <string name="zeekr_layout_auto">как выбрано в машине</string>
     <string name="zeekr_layout_side">сбоку</string>
     <string name="zeekr_layout_centre">в центре</string>
+    <string name="zeekr_dashboard_dark">Затемнять карту на приборной панели</string>
+    <string name="zeekr_dashboard_dark_description">Чёрный фон, светятся дороги и маршрут; светлая карта инвертируется. Действует сразу.</string>
+    <string name="zeekr_battery">Заряд на HUD</string>
+    <string name="zeekr_battery_description">Показывать уровень батареи на лобовом стекле, пока подключён телефон. Только для HUD Zeekr 001. Нужна включённая карта на приборной панели.</string>
     <string name="zeekr_lanes">Полосы на приборной панели</string>
     <string name="zeekr_lanes_description">Показывать перед поворотом, какую полосу занять, если навигатор на телефоне передаёт полосы. Действует сразу.</string>
     <string name="zeekr_hud_map">Карта на HUD</string>

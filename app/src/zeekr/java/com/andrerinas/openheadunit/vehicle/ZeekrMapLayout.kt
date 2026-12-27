@@ -63,6 +63,9 @@ internal object ZeekrMapLayout {
 
     /** The 001 and the models without a HUD of their own. */
     val HUD_001 = hud("default", 1024, 576, Box(667, 235, 857, 356), Spot(771, 321), Box(704, 264, 872, 367), Spot(788, 342))
+    /** Where the charge goes on the 001's HUD, clear of the map. What the car draws there itself is not known. */
+    val HUD_BATTERY = Box(156, 152, 320, 200)
+
     private val HUD_CM2E = hud("CM2E", 800, 478, Box(557, 253, 747, 374), Spot(661, 339), Box(594, 282, 762, 385), Spot(678, 360))
     private val HUD_CC1E = hud("CC1E", 1280, 640, Box(881, 229, 1174, 429), Spot(1027, 383), Box(932, 273, 1182, 441), Spot(1057, 400))
     private val HUD_CX1E = hud("CX1E", 1439, 479, Box(953, 76, 1234, 271), Spot(1110, 234), Box(997, 139, 1265, 294), Spot(1131, 243))
@@ -165,6 +168,10 @@ internal object ZeekrMapLayout {
         val cropTop = (dashboard.frameCarY.roundToInt() - height / 2).coerceIn(top, top + dashboard.contentHeight - height)
         return Box(x - halfWidth, cropTop, x + halfWidth, cropTop + height)
     }
+
+    /** The same part in a frame copy reduced [reduction] times. */
+    fun cardCrop(dashboard: Dashboard, reduction: Int): Box =
+        cardCrop(dashboard).let { Box(it.left / reduction, it.top / reduction, it.right / reduction, it.bottom / reduction) }
 
     /** Frame pixels per HUD pixel, unless the picture has fewer on one side of the car. */
     private const val HUD_ZOOM = 1.8f

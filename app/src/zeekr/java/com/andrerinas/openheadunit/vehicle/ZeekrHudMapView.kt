@@ -24,8 +24,8 @@ internal class ZeekrHudMapView(context: Context, private val hud: ZeekrMapLayout
     private var light = false
     private val picturePaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val edgePaint = Paint()
-    private val darkFilter = ColorMatrixColorFilter(darkMap())
-    private val lightFilter = ColorMatrixColorFilter(lightMap())
+    private val darkFilter = darkened(light = false)
+    private val lightFilter = darkened(light = true)
 
     init { setBackgroundColor(Color.BLACK) }
 
@@ -86,6 +86,9 @@ internal class ZeekrHudMapView(context: Context, private val hud: ZeekrMapLayout
             }
             return decide(sum / (SAMPLES * SAMPLES), before)
         }
+
+        /** The colours of a map with its land black; a [light] map is inverted first. */
+        internal fun darkened(light: Boolean) = ColorMatrixColorFilter(if (light) lightMap() else darkMap())
 
         internal fun decide(brightness: Int, before: Boolean) =
             if (before) brightness >= DARK_BELOW else brightness > LIGHT_ABOVE

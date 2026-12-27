@@ -10,6 +10,10 @@
     <string name="zeekr_layout_auto">as chosen in the car</string>
     <string name="zeekr_layout_side">on the side</string>
     <string name="zeekr_layout_centre">in the middle</string>
+    <string name="zeekr_dashboard_dark">Darken the dashboard map</string>
+    <string name="zeekr_dashboard_dark_description">Black land, with roads and the route lit; a light map is inverted. Applies at once.</string>
+    <string name="zeekr_battery">Charge on the HUD</string>
+    <string name="zeekr_battery_description">Show the battery’s level on the windshield while the phone is connected. Only for the HUD of the Zeekr 001. Needs the dashboard map to be on.</string>
     <string name="zeekr_lanes">Lanes on the dashboard</string>
     <string name="zeekr_lanes_description">Show which lane to take before a turn, when the navigation app on the phone sends lanes. Applies at once.</string>
     <string name="zeekr_hud_map">Map on the HUD</string>

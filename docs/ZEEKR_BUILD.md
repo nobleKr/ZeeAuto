@@ -69,6 +69,8 @@ has been confirmed in a car yet.
 | Navigation state 7 and 9 | sent beside the guidance status | *Zeekr*, off |
 | Dashboard map | car at the stock position; side or centre layout on the 2560x536 cluster of the 001, no map in its layout without one | Navigation, on; layout in *Zeekr* |
 | HUD map | copy of the dashboard map around the car, while guidance runs; darkened or as it is | *Zeekr*, on |
+| Darkened dashboard map | the HUD map's colours, by a filter around the picture so that the HUD copy keeps its own | *Zeekr*, off |
+| Charge on the HUD | the car's percent sensor, in a small window of its own; 1024x576 HUD of the 001 only | *Zeekr*, off |
 | Calibration grid | numbered panel pixels over the dashboard map, also without a phone; green side window, blue middle window, pink the phone's area | *Zeekr*, off, not kept |
 | Map card | dashboard map over the centre screen while the app is in the background, with a decoder of its own | *Zeekr*, off |
 | Media center | the car shows the track and controls it | *Zeekr*, on |
@@ -95,4 +97,4 @@ Limits:
 - The car's settings are only read. Guidance and projection status are messages, not settings.
 
 Log lines start with `ZeekrNight`, `ZeekrNavigation`, `ZeekrProjection`, `ZeekrClusterMap`, `ZeekrMapCard`, `ZeekrCardVideo`, `ZeekrMedia`,
-`ZeekrMusicLink`, `ZeekrCarData` and `ZeekrCar`. They hold no street, track, phone address or password.
+`ZeekrMusicLink`, `ZeekrBattery`, `ZeekrCarData` and `ZeekrCar`. They hold no street, track, phone address or password.

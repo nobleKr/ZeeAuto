@@ -25,6 +25,12 @@ internal class ZeekrSettings(context: Context) {
     /** Land black and roads lit, as the stock HUD map; otherwise the map as the phone draws it. */
     var hudDark: Boolean by flag("hud-dark", true)
 
+    /** The same colours for the dashboard map. */
+    var dashboardDark: Boolean by flag("cluster-dark", false)
+
+    /** The charge in a corner of the HUD, on the 001's only. */
+    var hudBattery: Boolean by flag("hud-battery", false)
+
     /** The lanes before a turn on the dashboard, where the phone sends them. */
     var lanes: Boolean by flag("cluster-lanes", true)
 

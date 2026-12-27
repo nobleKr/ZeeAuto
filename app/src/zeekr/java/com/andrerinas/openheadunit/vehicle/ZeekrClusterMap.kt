@@ -45,10 +45,11 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private const val TICK_MS = 700L
     private const val COPY_MS = 150L
     private const val COPY_REDUCTION = 2
+    private const val PROBE_REDUCTION = 8
 
     /** What the background tick read from the car. */
     private data class CarState(val place: ZeekrMapLayout.Place, val dark: Boolean, val hud: Boolean, val hudAr: Boolean, val hudDark: Boolean,
-                                val card: Boolean)
+                                val card: Boolean, val dashboardDark: Boolean, val battery: Int?)
 
     private val main = Handler(Looper.getMainLooper())
     private var app: Context? = null
@@ -60,6 +61,14 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private var cover: View? = null
     private var gridView: ZeekrGridView? = null
     private var hudMap: ZeekrHudMapView? = null
+    private var stage: View? = null
+
+    /** Whether the dashboard map's colours are changed, and whether for a light map; null when they are not. */
+    private var darkenedLight: Boolean? = null
+    private var probe: Bitmap? = null
+    private var battery: Panel? = null
+    private var batteryView: ZeekrBatteryView? = null
+    private var batteryRefused = false
     private var surface: Surface? = null
     private var ticker: ScheduledExecutorService? = null
     private var state: CarState? = null
@@ -105,13 +114,13 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         }
         shape = found.second
         AppLog.i("ZeekrClusterMap: dashboard ${shape.name} ${shape.width}x${shape.height}")
-        dashboard = open(context, found.first, "dashboard", ::dashboardContent) ?: return
+        dashboard = open(context, found.first, "dashboard map", content = ::dashboardContent) ?: return
         startTicker(application)
     }
 
     override fun onScreenHidden() {
         // Only a window that belongs to the app's screen goes with it.
-        if (dashboard?.ownedByScreen == true || hud?.ownedByScreen == true) dismiss()
+        if (dashboard?.ownedByScreen == true || hud?.ownedByScreen == true || battery?.ownedByScreen == true) dismiss()
     }
 
     override fun dismiss() {
@@ -120,6 +129,8 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         main.removeCallbacks(copyMap)
         hideCard()
         cardRefused = false
+        hideBattery()
+        batteryRefused = false
         listOf(hud, dashboard).forEach { panel -> runCatching { panel?.dismiss() } }
         releaseSurface("dashboard map closed")
         hud = null
@@ -128,6 +139,9 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         map = null
         fade = null
         cover = null
+        stage = null
+        darkenedLight = null
+        probe = null
         gridView = null
         state = null
         frame = null
@@ -138,6 +152,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         ticker?.shutdownNow()
         val settings = ZeekrSettings(context)
         val home = ZeekrHomeScreen(context)
+        val charge = ZeekrBattery(context)
         var told = false
         ticker = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "zeekr-map").apply { isDaemon = true } }.also {
             it.scheduleWithFixedDelay({
@@ -156,6 +171,8 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                             ZeekrSettings.Card.HOME -> !ZeekrHomeScreen.permitted(context) || runCatching { home.inFront() }.getOrDefault(false)
                             ZeekrSettings.Card.EVERYWHERE -> true
                         } && AppPermissions.isOverlayGranted(context) && App.provide(context).commManager.isConnected,
+                        dashboardDark = settings.dashboardDark,
+                        battery = if (settings.hudBattery && App.provide(context).commManager.isConnected) charge.percent() else null,
                     )
                     main.post { if (ticker === it) apply(next) }
                 } catch (error: Exception) {
@@ -169,8 +186,9 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         val context = app ?: return
         val before = state
         state = next
-        if (next != before) AppLog.i("ZeekrClusterMap: map=${next.place} " +
-            "dark=${next.dark} HUD map=${next.hud} AR=${next.hudAr} card allowed=${next.card}")
+        if (next.copy(battery = null) != before?.copy(battery = null) || (next.battery == null) != (before.battery == null)) AppLog.i("ZeekrClusterMap: map=${next.place} " +
+            "dark=${next.dark} HUD map=${next.hud} AR=${next.hudAr} card allowed=${next.card} " +
+            "darkened=${next.dashboardDark} charge=${next.battery != null}")
         val settings = App.provide(context).settings
         val centre = next.place == ZeekrMapLayout.Place.CENTRE
         val (x, y) = ZeekrMapLayout.shift(shape, centre, settings.clusterMarkerX, settings.clusterMarkerY)
@@ -179,14 +197,67 @@ internal object ZeekrClusterMap : VehicleClusterMap {
             if (translationY != y.toFloat()) translationY = y.toFloat()
         }
         // The car masks the side map itself. In the centre a dark map fades into the dashboard, as the stock one.
-        fade?.visibility = if (centre && next.dark) View.VISIBLE else View.GONE
+        fade?.visibility = if (centre && (next.dark || next.dashboardDark)) View.VISIBLE else View.GONE
         cover?.visibility = if (next.place == ZeekrMapLayout.Place.HIDDEN) View.VISIBLE else View.GONE
         if (next.hud != (before?.hud == true) || (next.hud && hud == null)) {
             if (next.hud) showHud(context) else hudMap?.clear()
         }
+        darken(next.dashboardDark)
+        if (next.battery != null) showBattery(context, next.battery) else hideBattery()
         if (next.card && screens.isEmpty()) showCard(context) else hideCard()
         main.removeCallbacks(copyMap)
         if (copiesWanted()) main.post(copyMap)
+    }
+
+    /**
+     * The filter is on the frame around the picture: on the picture itself its copies for the HUD would take it
+     * along and be darkened twice.
+     */
+    private fun darken(on: Boolean) {
+        val source = map ?: return
+        val view = stage ?: return
+        if (!on) {
+            if (darkenedLight != null) view.setLayerType(View.LAYER_TYPE_NONE, null)
+            darkenedLight = null
+            return
+        }
+        if (!source.isAvailable) return
+        val copy = probe ?: Bitmap.createBitmap(ZeekrMapLayout.FRAME_W / PROBE_REDUCTION, ZeekrMapLayout.FRAME_H / PROBE_REDUCTION,
+            Bitmap.Config.ARGB_8888).also { probe = it }
+        val light = try {
+            source.getBitmap(copy)
+            ZeekrHudMapView.isLight(copy, ZeekrMapLayout.cardCrop(shape, PROBE_REDUCTION), darkenedLight ?: false)
+        } catch (error: RuntimeException) {
+            AppLog.w("ZeekrClusterMap: looking at the map failed (${error.javaClass.simpleName})")
+            return
+        }
+        if (light == darkenedLight) return
+        darkenedLight = light
+        view.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = ZeekrHudMapView.darkened(light) })
+    }
+
+    /** In a small window of its own, so that nothing else on the HUD is covered. */
+    private fun showBattery(context: Context, percent: Int) {
+        if (battery?.isShowing != true) {
+            if (batteryRefused) return
+            val type = vehicleType()
+            val found = find(context) { width, height -> ZeekrMapLayout.hud(type, width, height).takeIf { it === ZeekrMapLayout.HUD_001 } }
+            battery = found?.let { (display, _) ->
+                open(context, display, "HUD charge", ZeekrMapLayout.HUD_BATTERY) { c -> ZeekrBatteryView(c).also { batteryView = it } }
+            }
+            if (battery == null) {
+                batteryRefused = true
+                AppLog.w("ZeekrClusterMap: no charge on this HUD, display found=${found != null}")
+                return
+            }
+        }
+        batteryView?.show(percent)
+    }
+
+    private fun hideBattery() {
+        runCatching { battery?.dismiss() }
+        battery = null
+        batteryView = null
     }
 
     private fun showCard(context: Context) {
@@ -224,13 +295,14 @@ internal object ZeekrClusterMap : VehicleClusterMap {
             val found = find(context) { width, height -> ZeekrMapLayout.hud(type, width, height) }
             hud = found?.let { (display, preset) ->
                 AppLog.i("ZeekrClusterMap: HUD ${preset.name} ${preset.width}x${preset.height}, vehicle type=$type")
-                open(context, display, "HUD") { c -> ZeekrHudMapView(c, preset).also { view -> hudMap = view } }
+                open(context, display, "HUD map") { c -> ZeekrHudMapView(c, preset).also { view -> hudMap = view } }
             }
             if (hud == null) {
                 hudRefused = true
                 AppLog.w("ZeekrClusterMap: no HUD map this session, display found=${found != null}")
                 return false
             }
+            hideBattery() // Comes back over the new window.
         }
         ticker?.execute { runCatching { ZeekrProjection.notify(context, ZeekrProjection.HUD) } }
         return true
@@ -283,7 +355,9 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         }
         // The view holds the whole frame, blank margins included, so a copy of it needs no transform.
         val frame = ZeekrMapLayout.frame(shape)
-        root.addView(picture, FrameLayout.LayoutParams(frame.width, frame.height, Gravity.TOP or Gravity.START).apply {
+        val around = FrameLayout(context)
+        root.addView(around, FrameLayout.LayoutParams(-1, -1))
+        around.addView(picture, FrameLayout.LayoutParams(frame.width, frame.height, Gravity.TOP or Gravity.START).apply {
             topMargin = frame.top
         })
         val edges = CentreFade(context, shape.centre).apply { visibility = View.GONE }
@@ -294,6 +368,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         val lines = ZeekrGridView(context, shape).apply { visibility = if (grid) View.VISIBLE else View.GONE }
         root.addView(lines, FrameLayout.LayoutParams(-1, -1))
         map = picture
+        stage = around
         fade = edges
         cover = black
         gridView = lines
@@ -321,28 +396,42 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         private companion object { const val WIDTH = 160f }
     }
 
-    private class Panel(context: Context, display: Display, val ownedByScreen: Boolean, private val content: (Context) -> View) :
-        Presentation(context, display) {
+    /** Over the whole display, or over [box] of it and clear around what is drawn. */
+    private class Panel(context: Context, display: Display, val ownedByScreen: Boolean, private val box: ZeekrMapLayout.Box?,
+                        private val content: (Context) -> View) : Presentation(context, display) {
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
+            if (box != null) window?.apply {
+                requestFeature(android.view.Window.FEATURE_NO_TITLE)
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+                setGravity(Gravity.TOP or Gravity.START)
+                attributes = attributes.also { it.x = box.left; it.y = box.top }
+            }
             setContentView(content(context))
+        }
+
+        override fun onStart() {
+            super.onStart()
+            if (box != null) window?.setLayout(box.width, box.height)
         }
     }
 
     /** An app-owned window stays when the camera or another app comes to the front; the screen's own is the last resort. */
-    private fun open(context: Context, display: Display, name: String, content: (Context) -> View): Panel? {
+    private fun open(context: Context, display: Display, name: String, box: ZeekrMapLayout.Box? = null, content: (Context) -> View): Panel? {
         val application = context.applicationContext
         val overlay = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppPermissions.isOverlayGranted(application)
         for (owner in listOf("overlay", "app", "screen")) {
             if (owner == "overlay" && !overlay) continue
             if (owner == "screen" && context === application) continue
-            val panel = Panel(if (owner == "screen") context else application, display, owner == "screen", content)
+            val panel = Panel(if (owner == "screen") context else application, display, owner == "screen", box, content)
             if (owner == "overlay" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 panel.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
             }
             try {
                 panel.show()
-                AppLog.i("ZeekrClusterMap: $name map shown on display ${display.displayId} as $owner window")
+                AppLog.i("ZeekrClusterMap: $name shown on display ${display.displayId} as $owner window")
                 return panel
             } catch (error: RuntimeException) {
                 AppLog.w("ZeekrClusterMap: $owner window refused on the $name (${error.javaClass.simpleName})")
