@@ -26,6 +26,17 @@ class ZeekrHudMessagesTest {
         assertEquals(17, message.length())
     }
 
+    @Test fun theSecondTurnAndTheExitAreZeroUnlessKnown() {
+        val plain = JSONObject(ZeekrHudMessages.turn(3, 250, "", 0, 0))
+        assertEquals(0, plain.number("vSecondTurn"))
+        assertEquals(0, plain.number("vCrossOutCntSeN"))
+        val full = JSONObject(ZeekrHudMessages.turn(11, 250, "", 0, 0, exit = 2, second = 3))
+        assertEquals(2, full.number("vCrossOutCntSeN"))
+        assertEquals(3, full.number("vSecondTurn"))
+        assertEquals(0, full.number("vSecondTurnDis"))
+        assertEquals(17, full.length())
+    }
+
     @Test fun statusSwitchesOnAndOff() {
         assertEquals(1, JSONObject(ZeekrHudMessages.guidanceStatus(true)).number("vGuidanceStatus"))
         val off = JSONObject(ZeekrHudMessages.guidanceStatus(false))

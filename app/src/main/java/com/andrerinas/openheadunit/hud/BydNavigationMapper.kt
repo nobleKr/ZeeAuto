@@ -32,7 +32,11 @@ internal object BydNavigationMapper {
         val remaining = destination?.takeIf { it.hasDistance() && it.distance.hasMeters() }?.distance?.meters ?: -1
         val seconds = destination?.takeIf { it.hasTimeToArrivalSeconds() }?.timeToArrivalSeconds
             ?.coerceIn(0, Int.MAX_VALUE.toLong())?.toInt() ?: -1
-        return BydGuidance(codes.cluster, codes.gaode, codes.arrow, codes.exit, distance, road, remaining, seconds)
+        val second = snapshot.navigationState?.payload?.stepsList?.getOrNull(1)
+        val secondCodes = second?.takeIf { it.hasManeuver() && it.maneuver.hasType() }?.maneuver?.let { codes(it.type.number) }
+        return BydGuidance(codes.cluster, codes.gaode, codes.arrow, codes.exit, distance, road, remaining, seconds,
+            secondIcon = secondCodes?.cluster ?: -1,
+            secondRoad = second?.takeIf { secondCodes != null && it.hasRoad() && it.road.hasName() }?.road?.name.orEmpty())
     }
 
     data class Codes(val cluster: Int, val gaode: Int, val arrow: Int, val exit: Int = 0)

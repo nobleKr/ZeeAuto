@@ -11,4 +11,7 @@ internal data class BydGuidance(
     val remainingMeters: Int = -1,
     val remainingSeconds: Int = -1,
     val updatedNs: Long = System.nanoTime(),
+    /** The turn after this one in the vocabulary of [clusterIcon], or -1 when the phone named none, and its street. */
+    val secondIcon: Int = -1,
+    val secondRoad: String = "",
 )

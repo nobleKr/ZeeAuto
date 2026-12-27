@@ -24,6 +24,7 @@ internal class ZeekrNavigationOutput(private val context: Context) {
     private var announced = false
     private var lastHud: String? = null
     private var lastTurn = -1
+    private var lastSecond = -1
 
     fun update(guidance: BydGuidance?) {
         current = guidance
@@ -53,7 +54,8 @@ internal class ZeekrNavigationOutput(private val context: Context) {
                     "getNavigationStatus" to 0,
                     "getETA" to seconds,
                     "getDistanceToDestination" to meters,
-                    "getSecondTurnId" to -1, // none; 0 is a real arrow
+                    "getSecondTurnId" to ZeekrTurn.second(guidance.secondIcon),
+                    "getSecondPointName" to guidance.secondRoad,
                 )))
             }
             if (seconds > 0 && n.updateEta != null && n.etaType != null) ZeekrCar.attempt("dashboard arrival") {
@@ -64,7 +66,8 @@ internal class ZeekrNavigationOutput(private val context: Context) {
                 )))
             }
         }
-        val hud = ZeekrHudMessages.turn(ZeekrTurn.hud(guidance.clusterIcon), distance, guidance.road, seconds, meters)
+        val hud = ZeekrHudMessages.turn(ZeekrTurn.hud(guidance.clusterIcon), distance, guidance.road, seconds, meters,
+            ZeekrTurn.hudExit(guidance.clusterIcon, guidance.roundaboutExit), ZeekrTurn.hud(guidance.secondIcon))
         if (hud != lastHud && ZeekrCar.send(context, ZeekrHudMessages.TURN, hud)) lastHud = hud
         // The HUD takes the arrival time when navigation starts on it, so the first turn goes out before
         // that, with the time left if the phone sends it soon enough.
@@ -72,10 +75,12 @@ internal class ZeekrNavigationOutput(private val context: Context) {
             announced = ZeekrCar.send(context, ZeekrHudMessages.GUIDANCE_STATUS, ZeekrHudMessages.guidanceStatus(true))
             if (announced) AppLog.i("ZeekrNavigation: the HUD was told that guidance runs, time left known=${seconds > 0}")
         }
-        if (turn != lastTurn) {
+        val second = ZeekrTurn.second(guidance.secondIcon)
+        if (turn != lastTurn || second != lastSecond) {
             lastTurn = turn
+            lastSecond = second
             AppLog.i("ZeekrNavigation: turn icon=${guidance.clusterIcon} exit=${guidance.roundaboutExit} " +
-                "sent as $turn in $distance m, dashboard connected=${navigation != null}")
+                "sent as $turn in $distance m, then $second, dashboard connected=${navigation != null}")
         }
     }
 

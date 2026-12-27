@@ -28,6 +28,20 @@ class ZeekrTurnTest {
         assertEquals(0, ZeekrTurn.hud(-1))
     }
 
+    @Test fun theSecondTurnIsLeftOutWhenThePhoneNamesNone() {
+        assertEquals(3, ZeekrTurn.second(3))
+        assertEquals(15, ZeekrTurn.second(15))
+        for (none in listOf(-1, 0, 21)) assertEquals(-1, ZeekrTurn.second(none))
+        assertEquals(0, ZeekrTurn.hud(-1))
+    }
+
+    @Test fun onlyRoundaboutsHaveAnExitOnTheHud() {
+        assertEquals(3, ZeekrTurn.hudExit(11, 3))
+        assertEquals(2, ZeekrTurn.hudExit(17, 2))
+        assertEquals(0, ZeekrTurn.hudExit(2, 3))
+        assertEquals(0, ZeekrTurn.hudExit(11, 11))
+    }
+
     @Test fun timeLeftCountsDownAndIsNeverInvented() {
         assertEquals(590L, ZeekrTurn.secondsLeft(guidance(600), 11_000_000_000L))
         assertEquals(0L, ZeekrTurn.secondsLeft(guidance(5), 11_000_000_000L))

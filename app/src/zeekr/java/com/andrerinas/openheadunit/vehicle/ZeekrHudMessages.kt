@@ -2,7 +2,9 @@ package com.andrerinas.openheadunit.vehicle
 
 /**
  * The two messages the HUD listens for: that navigation is running, and the next turn. The car's receiver
- * expects every field, so those Android Auto has no value for stay at zero, as the stock navigation leaves them.
+ * expects every field, so those Android Auto has no value for stay at zero, as the stock navigation leaves them:
+ * the distance to the second turn is one, and the angle of a roundabout's exit another, as the car's meaning of
+ * it is not known.
  */
 internal object ZeekrHudMessages {
     const val GUIDANCE_STATUS = 1342245632
@@ -22,10 +24,10 @@ internal object ZeekrHudMessages {
         "vStraightDist" to number(0),
     )
 
-    fun turn(turn: Int, meters: Int, road: String, secondsLeft: Long, metersLeft: Long): String = obj(
+    fun turn(turn: Int, meters: Int, road: String, secondsLeft: Long, metersLeft: Long, exit: Int = 0, second: Int = 0): String = obj(
         "isValidate" to "false",
         "vChargeStationRemain" to obj("isValidate" to "false"),
-        "vCrossOutCntSeN" to number(0),
+        "vCrossOutCntSeN" to number(exit),
         "vCurLinkIdxSeN" to number(0),
         "vCurLinkSpeed" to number(0),
         "vCurSegIdxSeN" to number(0),
@@ -37,7 +39,7 @@ internal object ZeekrHudMessages {
         "vRoadLevelForNavingSeN" to number(0),
         "vRoundaboutOutAngle" to number(0),
         "vRouteRemain" to obj("isValidate" to "true", "vRemainDist" to number(metersLeft), "vRemainTime" to number(secondsLeft)),
-        "vSecondTurn" to number(0),
+        "vSecondTurn" to number(second),
         "vSecondTurnDis" to number(0),
         "vViaRemain" to obj("isValidate" to "false"),
     )

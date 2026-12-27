@@ -98,6 +98,23 @@ class BydNavigationMapperTest {
         assertEquals(75, frame.distanceMeters)
         assertEquals(2, frame.clusterIcon)
     }
+    @Test fun `the step after the next one is the second turn`() {
+        assertEquals(-1, BydNavigationMapper.from(snapshot())!!.secondIcon)
+        fun withSecond(type: N.NavigationManeuver.NavigationType) = snapshot().apply {
+            val steps = navigationState!!.payload.toBuilder().addSteps(N.NavigationStep.newBuilder()
+                .setManeuver(N.NavigationManeuver.newBuilder().setType(type))
+                .setRoad(N.NavigationRoad.newBuilder().setName("Third road"))).build()
+            navigationState = AapNavigationHelper.TimedMessage(steps, 0)
+        }
+        val right = BydNavigationMapper.from(withSecond(N.NavigationManeuver.NavigationType.TURN_NORMAL_RIGHT))!!
+        assertEquals(2, right.clusterIcon)
+        assertEquals("Next road", right.road)
+        assertEquals(3, right.secondIcon)
+        assertEquals("Third road", right.secondRoad)
+        val unknown = BydNavigationMapper.from(withSecond(N.NavigationManeuver.NavigationType.UNKNOWN))!!
+        assertEquals(-1, unknown.secondIcon)
+        assertEquals("", unknown.secondRoad)
+    }
     @Test fun `missing or invalid distance hides guidance but zero remains valid`() {
         assertNull(BydNavigationMapper.from(snapshot(null)))
         assertNull(BydNavigationMapper.from(snapshot(-1)))
