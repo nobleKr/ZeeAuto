@@ -123,6 +123,25 @@ internal object ZeekrMapLayout {
         return Box(0, top, dashboard.width, top + height)
     }
 
+    enum class Place { SIDE, CENTRE, HIDDEN }
+
+    private const val LAYOUT_CENTRE = 1
+    private const val LAYOUT_WITHOUT_MAP = 3
+
+    /**
+     * Where the map goes for the driver's [choice] and the layout number the car [reported]: 1 has the map in
+     * the middle, 2 on the side, 3 has none. A number nobody has seen keeps the map on the side. The numbers
+     * were read on the 001, so a dashboard without a middle layout always shows the map.
+     */
+    fun place(dashboard: Dashboard, choice: ZeekrSettings.Layout, reported: Int?): Place = when {
+        dashboard.centre == null -> Place.SIDE
+        choice == ZeekrSettings.Layout.CENTRE -> Place.CENTRE
+        choice == ZeekrSettings.Layout.SIDE -> Place.SIDE
+        reported == LAYOUT_CENTRE -> Place.CENTRE
+        reported == LAYOUT_WITHOUT_MAP -> Place.HIDDEN
+        else -> Place.SIDE
+    }
+
     /** One step of DiAuto's marker sliders moves the picture by this many panel pixels. */
     private const val STEP_X = 40
     private const val STEP_Y = 20

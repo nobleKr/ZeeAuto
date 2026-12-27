@@ -47,7 +47,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private const val COPY_REDUCTION = 2
 
     /** What the background tick read from the car. */
-    private data class CarState(val centre: Boolean, val dark: Boolean, val hud: Boolean, val hudAr: Boolean, val hudDark: Boolean,
+    private data class CarState(val place: ZeekrMapLayout.Place, val dark: Boolean, val hud: Boolean, val hudAr: Boolean, val hudDark: Boolean,
                                 val card: Boolean)
 
     private val main = Handler(Looper.getMainLooper())
@@ -57,6 +57,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
     private var hud: Panel? = null
     private var map: TextureView? = null
     private var fade: CentreFade? = null
+    private var cover: View? = null
     private var gridView: ZeekrGridView? = null
     private var hudMap: ZeekrHudMapView? = null
     private var surface: Surface? = null
@@ -126,6 +127,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         hudMap = null
         map = null
         fade = null
+        cover = null
         gridView = null
         state = null
         frame = null
@@ -136,7 +138,6 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         ticker?.shutdownNow()
         val settings = ZeekrSettings(context)
         val home = ZeekrHomeScreen(context)
-        val hasCentre = shape.centre != null
         var told = false
         ticker = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "zeekr-map").apply { isDaemon = true } }.also {
             it.scheduleWithFixedDelay({
@@ -144,11 +145,7 @@ internal object ZeekrClusterMap : VehicleClusterMap {
                     if (!told) told = ZeekrProjection.notify(context, ZeekrProjection.DASHBOARD)
                     val wantsHud = settings.hudMap && ZeekrNavigationOutput.current != null && ZeekrProjection.hudAllowed(context)
                     val next = CarState(
-                        centre = hasCentre && when (settings.layout) {
-                            ZeekrSettings.Layout.AUTO -> ZeekrProjection.centreLayout(context)
-                            ZeekrSettings.Layout.SIDE -> false
-                            ZeekrSettings.Layout.CENTRE -> true
-                        },
+                        place = ZeekrMapLayout.place(shape, settings.layout, ZeekrProjection.dashboardLayout(context)),
                         dark = ZeekrNight.read(context) == true,
                         hud = wantsHud,
                         hudAr = wantsHud && ZeekrProjection.hudAr(context),
@@ -172,16 +169,18 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         val context = app ?: return
         val before = state
         state = next
-        if (next != before) AppLog.i("ZeekrClusterMap: layout=${if (next.centre) "centre" else "side"} " +
+        if (next != before) AppLog.i("ZeekrClusterMap: map=${next.place} " +
             "dark=${next.dark} HUD map=${next.hud} AR=${next.hudAr} card allowed=${next.card}")
         val settings = App.provide(context).settings
-        val (x, y) = ZeekrMapLayout.shift(shape, next.centre, settings.clusterMarkerX, settings.clusterMarkerY)
+        val centre = next.place == ZeekrMapLayout.Place.CENTRE
+        val (x, y) = ZeekrMapLayout.shift(shape, centre, settings.clusterMarkerX, settings.clusterMarkerY)
         map?.apply {
             if (translationX != x.toFloat()) translationX = x.toFloat()
             if (translationY != y.toFloat()) translationY = y.toFloat()
         }
         // The car masks the side map itself. In the centre a dark map fades into the dashboard, as the stock one.
-        fade?.visibility = if (next.centre && next.dark) View.VISIBLE else View.GONE
+        fade?.visibility = if (centre && next.dark) View.VISIBLE else View.GONE
+        cover?.visibility = if (next.place == ZeekrMapLayout.Place.HIDDEN) View.VISIBLE else View.GONE
         if (next.hud != (before?.hud == true) || (next.hud && hud == null)) {
             if (next.hud) showHud(context) else hudMap?.clear()
         }
@@ -289,10 +288,14 @@ internal object ZeekrClusterMap : VehicleClusterMap {
         })
         val edges = CentreFade(context, shape.centre).apply { visibility = View.GONE }
         root.addView(edges, FrameLayout.LayoutParams(-1, -1))
+        // Covers the map in a layout without one. The map itself goes on: the HUD and the card are copies of it.
+        val black = View(context).apply { setBackgroundColor(Color.BLACK); visibility = View.GONE }
+        root.addView(black, FrameLayout.LayoutParams(-1, -1))
         val lines = ZeekrGridView(context, shape).apply { visibility = if (grid) View.VISIBLE else View.GONE }
         root.addView(lines, FrameLayout.LayoutParams(-1, -1))
         map = picture
         fade = edges
+        cover = black
         gridView = lines
         return root
     }

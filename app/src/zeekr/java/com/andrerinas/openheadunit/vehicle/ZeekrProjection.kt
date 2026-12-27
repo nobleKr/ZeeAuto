@@ -15,7 +15,6 @@ internal object ZeekrProjection {
 
     private const val DIM = "com.ecarx.xui.adaptapi.diminteraction.DimInteraction"
     private const val DASHBOARD_LAYOUT = 688001280
-    private const val LAYOUT_CENTRE = 1
     private const val HUD_NAVIGATION = 654508800
     private const val HUD_AR_MODE = 654443008
     private const val HUD_AR = 2
@@ -25,8 +24,8 @@ internal object ZeekrProjection {
     private var watching = false
     private var askedAt = 0L
 
-    /** Whether the driver chose the dashboard layout with the map in the middle. */
-    fun centreLayout(context: Context): Boolean = ZeekrCar.value(context, DASHBOARD_LAYOUT) == LAYOUT_CENTRE
+    /** The number of the dashboard layout the driver chose, see [ZeekrMapLayout.place], or null when unreadable. */
+    fun dashboardLayout(context: Context): Int? = ZeekrCar.value(context, DASHBOARD_LAYOUT)
 
     fun hudAr(context: Context): Boolean = ZeekrCar.value(context, HUD_AR_MODE) == HUD_AR
 

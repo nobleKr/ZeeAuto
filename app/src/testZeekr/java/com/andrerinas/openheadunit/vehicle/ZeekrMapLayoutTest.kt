@@ -50,6 +50,20 @@ class ZeekrMapLayoutTest {
         assertEquals(-452, f.top)
     }
 
+    @Test fun theMapFollowsTheCarsLayoutUnlessTheDriverChoseAPlace() {
+        fun place(choice: ZeekrSettings.Layout, reported: Int?) = ZeekrMapLayout.place(wide, choice, reported)
+        val auto = ZeekrSettings.Layout.AUTO
+        assertEquals(ZeekrMapLayout.Place.CENTRE, place(auto, 1))
+        assertEquals(ZeekrMapLayout.Place.SIDE, place(auto, 2))
+        assertEquals(ZeekrMapLayout.Place.HIDDEN, place(auto, 3))
+        for (unknown in listOf(null, 0, -1, 255)) assertEquals(ZeekrMapLayout.Place.SIDE, place(auto, unknown))
+        assertEquals(ZeekrMapLayout.Place.SIDE, place(ZeekrSettings.Layout.SIDE, 3))
+        assertEquals(ZeekrMapLayout.Place.CENTRE, place(ZeekrSettings.Layout.CENTRE, 3))
+        for (other in ZeekrMapLayout.DASHBOARDS.filter { it.centre == null }) for (reported in 1..3) {
+            assertEquals(ZeekrMapLayout.Place.SIDE, ZeekrMapLayout.place(other, auto, reported))
+        }
+    }
+
     @Test fun theCentreLayoutPutsTheCarInItsWindow() {
         assertEquals(0 to 0, ZeekrMapLayout.shift(wide, false, 0, 0))
         assertEquals(-720 to -10, ZeekrMapLayout.shift(wide, true, 0, 0))
